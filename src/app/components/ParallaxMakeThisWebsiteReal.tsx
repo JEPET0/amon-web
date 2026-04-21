@@ -1,629 +1,678 @@
-import { useScroll, useTransform, motion } from "motion/react";
-import { useRef } from "react";
-import MakeThisWebsiteReal from "../../imports/MakeThisWebsiteReal";
+import { useScroll, useTransform, motion, AnimatePresence } from "motion/react";
+import { useEffect, useState, type FormEvent } from "react";
+import logoAmon from "@/assets/LOGO_AMON_BLANCO_PUNTO_AZUL.png";
+
+const WEB3FORMS_KEY = "55952e1c-06b7-4a27-b70d-297c1cc1af6a";
 
 export default function ParallaxMakeThisWebsiteReal() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  // Hero Section Parallax
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: heroProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"]
-  });
-  const heroY = useTransform(heroProgress, [0, 1], [0, 300]);
-  const heroOpacity = useTransform(heroProgress, [0, 0.5, 1], [1, 0.8, 0.3]);
-  const heroScale = useTransform(heroProgress, [0, 1], [1, 0.95]);
-  const heroRotate = useTransform(heroProgress, [0, 1], [0, -2]);
-
-  // Value Proposition Parallax
-  const valueRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: valueProgress } = useScroll({
-    target: valueRef,
-    offset: ["start end", "end start"]
-  });
-  const valueY = useTransform(valueProgress, [0, 1], [150, -150]);
-  const valueOpacity = useTransform(valueProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-  const valueScale = useTransform(valueProgress, [0, 0.5, 1], [0.9, 1.05, 0.95]);
-
-  // Services Parallax
-  const servicesRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: servicesProgress } = useScroll({
-    target: servicesRef,
-    offset: ["start end", "end start"]
-  });
-  const servicesY = useTransform(servicesProgress, [0, 1], [200, -200]);
-  const servicesOpacity = useTransform(servicesProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-  const servicesRotate = useTransform(servicesProgress, [0, 0.5, 1], [3, 0, -3]);
-
-  // Process Parallax
-  const processRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: processProgress } = useScroll({
-    target: processRef,
-    offset: ["start end", "end start"]
-  });
-  const processY = useTransform(processProgress, [0, 1], [100, -100]);
-  const processOpacity = useTransform(processProgress, [0, 0.2, 0.8, 1], [0, 1, 1, 0]);
-  const processScale = useTransform(processProgress, [0, 0.3, 0.7, 1], [0.85, 1, 1, 0.9]);
-
-  // Contact Parallax
-  const contactRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: contactProgress } = useScroll({
-    target: contactRef,
-    offset: ["start end", "end start"]
-  });
-  const contactY = useTransform(contactProgress, [0, 1], [150, -50]);
-  const contactOpacity = useTransform(contactProgress, [0, 0.3, 1], [0, 1, 1]);
-  const contactScale = useTransform(contactProgress, [0, 0.5, 1], [0.9, 1.05, 1]);
+  const [showAudit, setShowAudit] = useState(false);
 
   return (
-    <div ref={containerRef} className="relative">
-      {/* Hero Section con parallax */}
-      <motion.div 
-        ref={heroRef}
-        style={{ 
-          y: heroY, 
-          opacity: heroOpacity,
-          scale: heroScale,
-          rotateX: heroRotate,
-          transformPerspective: 1000
-        }}
-        className="will-change-transform"
-      >
-        <div className="h-[1218px] overflow-hidden">
-          <HeroSectionContent />
-        </div>
-      </motion.div>
-
-      {/* Value Proposition con parallax */}
-      <motion.div 
-        ref={valueRef}
-        style={{ 
-          y: valueY, 
-          opacity: valueOpacity,
-          scale: valueScale
-        }}
-        className="will-change-transform"
-      >
-        <div className="h-[649px] overflow-hidden">
-          <ValuePropositionContent />
-        </div>
-      </motion.div>
-
-      {/* Services con parallax */}
-      <motion.div 
-        ref={servicesRef}
-        style={{ 
-          y: servicesY, 
-          opacity: servicesOpacity,
-          rotateY: servicesRotate,
-          transformPerspective: 1500
-        }}
-        className="will-change-transform"
-      >
-        <div className="h-[1059.5px] overflow-hidden">
-          <ServicesSectionContent />
-        </div>
-      </motion.div>
-
-      {/* Process con parallax */}
-      <motion.div 
-        ref={processRef}
-        style={{ 
-          y: processY, 
-          opacity: processOpacity,
-          scale: processScale
-        }}
-        className="will-change-transform"
-      >
-        <div className="h-[2024px] overflow-hidden">
-          <ProcessSectionContent />
-        </div>
-      </motion.div>
-
-      {/* Contact con parallax */}
-      <motion.div 
-        ref={contactRef}
-        style={{ 
-          y: contactY, 
-          opacity: contactOpacity,
-          scale: contactScale
-        }}
-        className="will-change-transform"
-      >
-        <div className="h-[832px] overflow-hidden">
-          <ContactSectionContent />
-        </div>
-      </motion.div>
-
-      {/* Header siempre visible */}
+    <div className="relative overflow-x-hidden">
+      <HeroSection onAudit={() => setShowAudit(true)} />
+      <ProblemSection onAudit={() => setShowAudit(true)} />
+      <AutomationSection onAudit={() => setShowAudit(true)} />
+      <ProcessSection onAudit={() => setShowAudit(true)} />
+      <FooterSection onAudit={() => setShowAudit(true)} />
       <div className="fixed top-0 left-0 right-0 z-50">
-        <HeaderContent />
+        <Header onAudit={() => setShowAudit(true)} />
       </div>
+      <AnimatePresence>{showAudit && <AuditModal onClose={() => setShowAudit(false)} />}</AnimatePresence>
     </div>
   );
 }
 
-// Importamos y separamos las secciones del componente original
-import svgPaths from "../../imports/svg-z8scad8el3";
-import imgImageAuditoriaInicial from "figma:asset/cea2cea957e1ea75ed67adb2f56be0af4e1488c3.png";
-import imgImagePropuestaEstrategica from "figma:asset/98cbf6a25360a25b1ec0afef58abdba3aa3a9e0f.png";
-import imgImageImplementacionYSoporte from "figma:asset/a81474ec62479b852a66550073ddc3cb93d91106.png";
-import imgImageAmon from "figma:asset/7edc8fa82d2804f8f7bff3fccf76ea7b58a5a0cb.png";
-
-// Hero Section Components
-function Container1() {
-  return <div className="bg-[rgba(37,99,235,0.45)] h-[110.151px] rounded-[4px] w-[290px]" data-name="Container" />;
-}
-
-function Text() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
+// ─── AUDIT MODAL ──────────────────────────────────────────────────────────────
+function AuditModal({ onClose }: { onClose: () => void }) {
+  const [form, setForm] = useState({
+    nombre: "", email: "", telefono: "", empresa: "", sector: "",
+    empleados: "", facturacion: "", problema: "", herramientas: "", mensaje: "",
   });
-  const x = useTransform(scrollYProgress, [0, 1], [-50, 50]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-5, 5]);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!form.nombre || !form.email) return;
+    setStatus("sending");
+    try {
+      await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `🟣 Nueva auditoría: ${form.nombre} — ${form.sector || "Sin sector"}`,
+          from_name: "AMŌN Web",
+          ...form,
+          source: "web-amon-audit",
+          timestamp: new Date().toISOString(),
+        }),
+      });
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  const inputClass = "w-full bg-transparent text-base md:text-lg text-black placeholder-zinc-400 outline-none py-4 font-medium";
+  const dividerClass = "border-b-2 border-zinc-200 focus-within:border-[#4300FF] transition-colors";
 
   return (
-    <motion.div 
-      ref={ref}
-      style={{ x, rotate }}
-      className="absolute h-[110px] left-[278.81px] top-[110px] w-[290.359px]" 
-      data-name="Text"
-    >
-      <p className="-translate-x-1/2 absolute font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[110px] left-[145.5px] not-italic text-[#18181b] text-[88px] text-center top-px tracking-[-2.2px] whitespace-nowrap">tiempo</p>
-      <div className="absolute flex h-[110px] items-center justify-center left-[-2.7px] top-[-4px] w-[295.765px]" style={{ "--transform-inner-width": "1185", "--transform-inner-height": "0" } as React.CSSProperties}>
-        <div className="-skew-x-3 flex-none">
-          <Container1 />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function Container2() {
-  return <div className="bg-[rgba(37,99,235,0.45)] h-[110.151px] rounded-[4px] w-[715px]" data-name="Container" />;
-}
-
-function Text1() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  const x = useTransform(scrollYProgress, [0, 1], [50, -50]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [5, -5]);
-
-  return (
-    <motion.div 
-      ref={ref}
-      style={{ x, rotate }}
-      className="absolute h-[110px] left-[66.3px] top-[330px] w-[715.391px]" 
-      data-name="Text"
-    >
-      <p className="-translate-x-1/2 absolute font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[110px] left-[358.5px] not-italic text-[#18181b] text-[88px] text-center top-px tracking-[-2.2px] whitespace-nowrap">presencia digital.</p>
-      <div className="absolute flex h-[110px] items-center justify-center left-[-2.69px] top-[-4px] w-[720.765px]" style={{ "--transform-inner-width": "1185", "--transform-inner-height": "0" } as React.CSSProperties}>
-        <div className="-skew-x-3 flex-none">
-          <Container2 />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function Heading() {
-  return (
-    <div className="absolute h-[440px] left-[24px] top-0 w-[848px]" data-name="Heading 1">
-      <p className="-translate-x-1/2 absolute font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[110px] left-[424.23px] not-italic text-[#18181b] text-[88px] text-center top-px tracking-[-2.2px] whitespace-nowrap">{`Rentabilizamos tu `}</p>
-      <p className="-translate-x-1/2 absolute font-['Inter:Extra_Bold',sans-serif] font-extrabold leading-[110px] left-[423.52px] not-italic text-[#18181b] text-[88px] text-center top-[221px] tracking-[-2.2px] whitespace-nowrap">{`y potenciamos tu `}</p>
-      <Text />
-      <Text1 />
-    </div>
-  );
-}
-
-function Paragraph() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0.5]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.95, 1, 0.98]);
-
-  return (
-    <motion.div 
-      ref={ref}
-      style={{ opacity, scale }}
-      className="absolute h-[97.5px] left-[64px] top-[472px] w-[768px]" 
-      data-name="Paragraph"
-    >
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[32.5px] left-[384.48px] not-italic text-[#71717b] text-[20px] text-center top-[-1px] w-[708px]">Somos especialistas en soluciones tecnológicas para comercios y clínicas. Diseñamos tu página web para atraer nuevos clientes y automatizamos tus tareas diarias.</p>
-    </motion.div>
-  );
-}
-
-function Icon() {
-  return (
-    <div className="absolute left-[178.55px] size-[20px] top-[18px]" data-name="Icon">
-      <svg className="absolute block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 20 20">
-        <g id="Icon" opacity="0.9">
-          <path d="M4.16667 10H15.8333" id="Vector" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.66667" />
-          <path d={svgPaths.p1ae0b780} id="Vector_2" stroke="var(--stroke-0, white)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.66667" />
-        </g>
-      </svg>
-    </div>
-  );
-}
-
-function Button() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [100, -100]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1.1, 0.9]);
-
-  return (
-    <motion.div 
-      ref={ref}
-      style={{ y, scale }}
-      className="absolute bg-[#18181b] h-[56px] left-[332.72px] rounded-[16px] shadow-[0px_8px_24px_0px_rgba(0,0,0,0.3)] top-[617.5px] w-[230.547px]" 
-      data-name="Button"
-      whileHover={{ scale: 1.15, rotate: 2 }}
-      whileTap={{ scale: 0.95 }}
-    >
-      <p className="-translate-x-1/2 absolute font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[24px] left-[99.5px] not-italic text-[16px] text-center text-white top-[15px] whitespace-nowrap">Ver qué hacemos</p>
-      <Icon />
-    </motion.div>
-  );
-}
-
-function Container() {
-  return (
-    <div className="absolute h-[673.5px] left-[1094px] top-[312.25px] w-[896px]" data-name="Container">
-      <Heading />
-      <Paragraph />
-      <Button />
-    </div>
-  );
-}
-
-function HeroSectionContent() {
-  return (
-    <div className="bg-white h-[1218px] overflow-clip relative shrink-0 w-full" data-name="HeroSection">
-      <Container />
-    </div>
-  );
-}
-
-// Value Proposition Section
-function Container3() {
-  return <div className="bg-[rgba(37,99,235,0.45)] h-[60.037px] rounded-[4px] w-[400px]" data-name="Container" />;
-}
-
-function Text2() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  const x = useTransform(scrollYProgress, [0, 1], [-100, 100]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-10, 10]);
-
-  return (
-    <motion.div 
-      ref={ref}
-      style={{ x, rotate }}
-      className="absolute h-[60px] left-[335.39px] top-0 w-[400.344px]" 
-      data-name="Text"
-    >
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[60px] left-[200.5px] not-italic text-[#18181b] text-[48px] text-center top-[-1px] tracking-[-1.2px] whitespace-nowrap">horas a la semana</p>
-      <div className="absolute flex h-[60px] items-center justify-center left-[-0.88px] top-[-4px] w-[402.095px]" style={{ "--transform-inner-width": "1185", "--transform-inner-height": "0" } as React.CSSProperties}>
-        <div className="-skew-x-2 flex-none">
-          <Container3 />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function Heading1() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1.1, 0.9]);
-  const opacity = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0, 1, 1, 0.3]);
-
-  return (
-    <motion.div 
-      ref={ref}
-      style={{ scale, opacity }}
-      className="absolute h-[180px] left-[1118px] top-[160px] w-[848px]" 
-      data-name="Heading 2"
-    >
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[60px] left-[224.75px] not-italic text-[#18181b] text-[48px] text-center top-[-1px] tracking-[-1.2px] whitespace-nowrap">{`¿Cuántas `}</p>
-      <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[60px] left-[424.16px] not-italic text-[#18181b] text-[48px] text-center top-[59px] tracking-[-1.2px] w-[806px]">inviertes en tareas que una máquina podría hacer por ti?</p>
-      <Text2 />
-    </motion.div>
-  );
-}
-
-function Paragraph1() {
-  return (
-    <div className="absolute h-[117px] left-[1158px] top-[372px] w-[768px]" data-name="Paragraph">
-      <p className="-translate-x-1/2 absolute font-['Inter:Regular',sans-serif] font-normal leading-[0] left-[384.3px] not-italic text-[#71717b] text-[0px] text-[24px] text-center top-0 w-[693px]">
-        <span className="leading-[39px]">{`La gestión de reservas, el envío de recordatorios o la falta de visibilidad en internet limitan tu crecimiento. `}</span>
-        <span className="font-['Inter:Semi_Bold',sans-serif] font-semibold leading-[39px] text-[#18181b]">Nosotros lo solucionamos.</span>
-      </p>
-    </div>
-  );
-}
-
-function ValuePropositionContent() {
-  return (
-    <div className="bg-[#fafafa] h-[649px] relative shrink-0 w-full" data-name="ValuePropositionSection">
-      <Heading1 />
-      <Paragraph1 />
-    </div>
-  );
-}
-
-// Services Section (simplificada)
-function ServicesSectionContent() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  
-  const leftCardY = useTransform(scrollYProgress, [0, 1], [200, -150]);
-  const rightCardY = useTransform(scrollYProgress, [0, 1], [150, -200]);
-  const leftCardRotate = useTransform(scrollYProgress, [0, 0.5, 1], [-5, 0, 3]);
-  const rightCardRotate = useTransform(scrollYProgress, [0, 0.5, 1], [5, 0, -3]);
-
-  return (
-    <div ref={ref} className="bg-white h-[1059.5px] relative shrink-0 w-full" data-name="ServicesSection">
-      <div className="absolute h-[120px] left-[926px] top-[128px] w-[1232px]">
-        <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[60px] left-[616.48px] not-italic text-[#1d1d1b] text-[48px] text-center top-[-1px] tracking-[-1.2px] whitespace-nowrap">{`No vendemos tecnología, diseñamos `}</p>
-        <div className="absolute h-[60px] left-[352.52px] top-[60px] w-[526.953px]">
-          <p className="-translate-x-1/2 absolute font-['Inter:Bold',sans-serif] font-bold leading-[60px] left-[263px] not-italic text-[#1d1d1b] text-[48px] text-center top-[-1px] tracking-[-1.2px] whitespace-nowrap">soluciones a tu medida.</p>
-        </div>
-      </div>
-      
-      {/* Simplified service cards with parallax */}
-      <div className="absolute h-[603.5px] left-[966px] top-[328px] w-[1152px] flex gap-12">
-        <motion.div 
-          style={{ y: leftCardY, rotateY: leftCardRotate, transformPerspective: 1000 }}
-          className="flex-1 bg-white rounded-3xl p-12 shadow-lg"
-        >
-          <p className="text-sm font-semibold text-slate-500 uppercase tracking-wide mb-4">01 — Diseño Web</p>
-          <h3 className="text-3xl font-bold text-zinc-900 mb-4">Tu escaparate en internet, diseñado para convertir.</h3>
-          <p className="text-slate-600">Webs a medida para comercios y clínicas que generan confianza desde el primer segundo.</p>
-        </motion.div>
-        
-        <motion.div 
-          style={{ y: rightCardY, rotateY: rightCardRotate, transformPerspective: 1000 }}
-          className="flex-1 bg-zinc-900 rounded-3xl p-12 shadow-lg text-white"
-        >
-          <p className="text-sm font-semibold text-slate-400 uppercase tracking-wide mb-4">02 — Automatización</p>
-          <h3 className="text-3xl font-bold mb-4">Tu negocio funcionando sin que toques nada.</h3>
-          <p className="text-slate-300">Conectamos tus herramientas para que los procesos repetitivos ocurran solos.</p>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
-// Process Section
-function ProcessSectionContent() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  
-  const card1Y = useTransform(scrollYProgress, [0, 0.33], [150, -100]);
-  const card2Y = useTransform(scrollYProgress, [0.33, 0.66], [150, -100]);
-  const card3Y = useTransform(scrollYProgress, [0.66, 1], [150, -100]);
-  
-  const card1Opacity = useTransform(scrollYProgress, [0, 0.2, 0.4], [0, 1, 1]);
-  const card2Opacity = useTransform(scrollYProgress, [0.3, 0.5, 0.7], [0, 1, 1]);
-  const card3Opacity = useTransform(scrollYProgress, [0.6, 0.8, 1], [0, 1, 1]);
-
-  return (
-    <div ref={ref} className="bg-white h-[2024px] relative shrink-0 w-full pt-32" data-name="ProcessSection">
-      <div className="max-w-6xl mx-auto space-y-32">
-        {/* Card 1 */}
-        <motion.div 
-          style={{ y: card1Y, opacity: card1Opacity }}
-          className="flex gap-24 items-center"
-        >
-          <div className="flex-1">
-            <p className="text-7xl font-black text-gray-200">01</p>
-            <h3 className="text-3xl font-bold text-zinc-900 mt-6 mb-4">Auditoría Inicial</h3>
-            <p className="text-lg text-zinc-600">Analizamos tus procesos actuales para identificar fugas de tiempo y encontrar las mejores oportunidades de conversión.</p>
-          </div>
-          <motion.div 
-            whileHover={{ scale: 1.05, rotate: 2 }}
-            className="w-[504px] h-[504px] rounded-3xl overflow-hidden shadow-xl"
-          >
-            <img src={imgImageAuditoriaInicial} alt="" className="w-full h-full object-cover" />
-          </motion.div>
-        </motion.div>
-
-        {/* Card 2 */}
-        <motion.div 
-          style={{ y: card2Y, opacity: card2Opacity }}
-          className="flex gap-24 items-center flex-row-reverse"
-        >
-          <div className="flex-1">
-            <p className="text-7xl font-black text-gray-200">02</p>
-            <h3 className="text-3xl font-bold text-zinc-900 mt-6 mb-4">Propuesta Estratégica</h3>
-            <p className="text-lg text-zinc-600">Diseñamos un plan de acción claro y transparente, priorizando las soluciones tecnológicas de mayor impacto para tu negocio.</p>
-          </div>
-          <motion.div 
-            whileHover={{ scale: 1.05, rotate: -2 }}
-            className="w-[504px] h-[504px] rounded-3xl overflow-hidden shadow-xl"
-          >
-            <img src={imgImagePropuestaEstrategica} alt="" className="w-full h-full object-cover" />
-          </motion.div>
-        </motion.div>
-
-        {/* Card 3 */}
-        <motion.div 
-          style={{ y: card3Y, opacity: card3Opacity }}
-          className="flex gap-24 items-center"
-        >
-          <div className="flex-1">
-            <p className="text-7xl font-black text-gray-200">03</p>
-            <h3 className="text-3xl font-bold text-zinc-900 mt-6 mb-4">Implementación y Soporte</h3>
-            <p className="text-lg text-zinc-600">Desarrollamos e integramos la tecnología sin interrumpir tu operación diaria, acompañándote y dándote soporte en cada paso.</p>
-          </div>
-          <motion.div 
-            whileHover={{ scale: 1.05, rotate: 2 }}
-            className="w-[504px] h-[504px] rounded-3xl overflow-hidden shadow-xl"
-          >
-            <img src={imgImageImplementacionYSoporte} alt="" className="w-full h-full object-cover" />
-          </motion.div>
-        </motion.div>
-      </div>
-    </div>
-  );
-}
-
-// Contact Section
-function ContactSectionContent() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"]
-  });
-  
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.9, 1.05, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.3, 1], [0, 1, 1]);
-
-  return (
-    <div ref={ref} className="bg-[#fafafa] h-[832px] relative shrink-0 w-full border-t border-gray-200">
-      <motion.div 
-        style={{ scale, opacity }}
-        className="max-w-3xl mx-auto pt-40 px-6"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-white">
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 40 }}
+        transition={{ duration: 0.4 }}
+        className="relative w-full max-w-2xl mx-4 my-8 md:my-16"
       >
-        <h2 className="text-5xl font-bold text-zinc-900 text-center mb-12">Cuéntanos sobre tu negocio.</h2>
-        <div className="space-y-8">
-          <motion.div 
-            whileHover={{ scale: 1.02 }}
-            className="border-b border-gray-300 pb-1"
+        {/* Close */}
+        <button
+          onClick={onClose}
+          className="absolute -top-2 right-0 md:-right-12 w-10 h-10 flex items-center justify-center text-zinc-400 hover:text-black transition-colors text-2xl font-black"
+        >
+          ✕
+        </button>
+
+        {status === "sent" ? (
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <div className="w-16 h-16 flex items-center justify-center mb-8" style={{ background: V }}>
+              <svg width="28" height="20" viewBox="0 0 24 18" fill="none">
+                <path d="M2 9l7 7L22 2" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <h3 className="text-3xl font-black text-black uppercase tracking-tight mb-4">RECIBIDO ✓</h3>
+            <p className="text-zinc-500 font-medium max-w-xs text-lg">
+              Revisamos tu caso y te contactamos en menos de 24 horas.
+            </p>
+            <button onClick={onClose} className="mt-10 text-sm font-black uppercase tracking-widest text-zinc-400 hover:text-black transition-colors">
+              CERRAR
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="mb-10 md:mb-14">
+              <p className="text-xs font-black uppercase tracking-[0.3em] mb-4" style={{ color: V }}>AUDITORÍA GRATUITA</p>
+              <h2 className="text-[clamp(28px,4vw,48px)] font-black text-black uppercase tracking-tight leading-[0.95] mb-4">
+                CUÉNTANOS<br />TU CASO.
+              </h2>
+              <p className="text-base text-zinc-500 font-medium">
+                Con esta información preparamos una propuesta concreta antes de la primera llamada.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-0">
+              {/* Datos de contacto */}
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 pt-6 pb-2">DATOS DE CONTACTO</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                <div className={dividerClass}>
+                  <input type="text" placeholder="Nombre *" required value={form.nombre} onChange={(e) => setForm(f => ({ ...f, nombre: e.target.value }))} className={inputClass} />
+                </div>
+                <div className={dividerClass}>
+                  <input type="email" placeholder="Email *" required value={form.email} onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} className={inputClass} />
+                </div>
+                <div className={dividerClass}>
+                  <input type="tel" placeholder="Teléfono" value={form.telefono} onChange={(e) => setForm(f => ({ ...f, telefono: e.target.value }))} className={inputClass} />
+                </div>
+                <div className={dividerClass}>
+                  <input type="text" placeholder="Empresa o negocio" value={form.empresa} onChange={(e) => setForm(f => ({ ...f, empresa: e.target.value }))} className={inputClass} />
+                </div>
+              </div>
+
+              {/* Sobre tu negocio */}
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-2">SOBRE TU NEGOCIO</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+                <div className={dividerClass}>
+                  <select value={form.sector} onChange={(e) => setForm(f => ({ ...f, sector: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.sector ? "text-zinc-400" : ""}`}>
+                    <option value="">Sector</option>
+                    <option value="salud">Salud / Clínicas</option>
+                    <option value="legal">Legal / Asesorías</option>
+                    <option value="inmobiliaria">Inmobiliaria</option>
+                    <option value="ecommerce">E-commerce</option>
+                    <option value="hosteleria">Hostelería</option>
+                    <option value="formacion">Formación</option>
+                    <option value="servicios">Servicios profesionales</option>
+                    <option value="industria">Industria / Fabricación</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                </div>
+                <div className={dividerClass}>
+                  <select value={form.empleados} onChange={(e) => setForm(f => ({ ...f, empleados: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.empleados ? "text-zinc-400" : ""}`}>
+                    <option value="">Tamaño del equipo</option>
+                    <option value="1">Solo yo</option>
+                    <option value="2-5">2 – 5 personas</option>
+                    <option value="6-20">6 – 20 personas</option>
+                    <option value="21-50">21 – 50 personas</option>
+                    <option value="50+">Más de 50</option>
+                  </select>
+                </div>
+              </div>
+              <div className={dividerClass}>
+                <input type="text" placeholder="¿Qué herramientas usas hoy? (CRM, Excel, WhatsApp...)" value={form.herramientas} onChange={(e) => setForm(f => ({ ...f, herramientas: e.target.value }))} className={inputClass} />
+              </div>
+
+              {/* El problema */}
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-2">¿EN QUÉ PODEMOS AYUDARTE?</p>
+              <div className={dividerClass}>
+                <input type="text" placeholder="¿Cuál es tu mayor dolor de cabeza operativo?" value={form.problema} onChange={(e) => setForm(f => ({ ...f, problema: e.target.value }))} className={inputClass} />
+              </div>
+              <div className={dividerClass}>
+                <textarea
+                  placeholder="Cuéntanos lo que quieras: contexto, ideas, dudas..."
+                  rows={4}
+                  value={form.mensaje}
+                  onChange={(e) => setForm(f => ({ ...f, mensaje: e.target.value }))}
+                  className={`${inputClass} resize-none`}
+                />
+              </div>
+
+              {/* Submit */}
+              <div className="pt-8">
+                <motion.button
+                  type="submit"
+                  disabled={status === "sending"}
+                  whileHover={{ x: -4, y: -4 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="w-full py-5 text-white text-base font-black uppercase tracking-[0.2em] disabled:opacity-60"
+                  style={{ background: V, boxShadow: "5px 5px 0 rgba(67,0,255,0.5)", border: `3px solid ${V}` }}
+                >
+                  {status === "sending" ? (
+                    <span className="flex items-center justify-center gap-3">
+                      <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
+                      ENVIANDO...
+                    </span>
+                  ) : "SOLICITAR AUDITORÍA GRATUITA →"}
+                </motion.button>
+                {status === "error" && (
+                  <p className="text-center text-xs font-medium text-red-400 mt-3">
+                    Error al enviar. Inténtalo de nuevo.
+                  </p>
+                )}
+
+              </div>
+            </form>
+          </>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+const V = "#4300FF";
+const B = "#1D1D1B";
+
+// ─── HERO ─────────────────────────────────────────────────────────────────────
+function HeroSection({ onAudit }: { onAudit: () => void }) {
+  return (
+    <div
+      className="bg-white relative w-full border-b-4 border-black"
+      style={{ paddingTop: "100px", paddingBottom: "80px" }}
+    >
+      <div className="max-w-7xl mx-auto px-4 md:px-8 relative">
+        <div className="mb-12 overflow-hidden">
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="text-[clamp(40px,9vw,120px)] font-black leading-[0.9] tracking-tight text-black uppercase"
           >
-            <input 
-              type="text" 
-              placeholder="Tu Nombre" 
-              className="w-full bg-transparent text-xl text-zinc-900 placeholder-gray-400 outline-none"
-            />
-          </motion.div>
-          <motion.div 
-            whileHover={{ scale: 1.02 }}
-            className="border-b border-gray-300 pb-1"
+            AUTOMATIZAMOS<br />Y OPTIMIZAMOS<br />TU NEGOCIO.
+          </motion.h1>
+        </div>
+
+        <div className="flex flex-col md:flex-row items-start gap-8 border-t-4 border-black pt-8">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="max-w-2xl text-lg sm:text-xl md:text-2xl text-zinc-500 font-medium leading-snug"
           >
-            <input 
-              type="email" 
-              placeholder="Tu Correo Electrónico" 
-              className="w-full bg-transparent text-xl text-zinc-900 placeholder-gray-400 outline-none"
-            />
-          </motion.div>
-          <motion.div 
-            whileHover={{ scale: 1.02 }}
-            className="border-b border-gray-300 pb-1"
-          >
-            <select className="w-full bg-transparent text-xl text-zinc-900 outline-none">
-              <option>Tipo de negocio</option>
-              <option>Comercio</option>
-              <option>Clínica</option>
-              <option>Otro</option>
-            </select>
-          </motion.div>
-          <div className="flex justify-center pt-8">
+            Nos dedicamos a automatizar y ordenar procesos dentro de negocios. Para que{" "}
+            <span className="text-black font-black">el trabajo repetitivo deje de depender de vosotros</span> y el día a día funcione con calma y control.
+          </motion.p>
+          <div className="md:ml-auto flex-shrink-0">
             <motion.button
-              whileHover={{ scale: 1.1, rotate: 2 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-zinc-900 text-white px-12 py-5 rounded-2xl text-lg font-semibold shadow-xl"
+              onClick={onAudit}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              whileHover={{ x: 4, y: -4 }}
+              className="inline-block text-white text-base font-black uppercase tracking-widest px-8 py-4 cursor-pointer"
+              style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
             >
-              Enviar Solicitud
+              AUDITORÍA GRATIS →
             </motion.button>
           </div>
         </div>
-        <p className="text-center text-sm text-zinc-600 mt-8">Te responderemos en menos de 24 horas</p>
-      </motion.div>
+
+        <div className="flex flex-col md:flex-row gap-6 lg:gap-8 mt-16 w-full pb-4">
+          {[
+            { num: "+10h", label: "Recuperadas cada semana", color: "#000", bg: "#fff", shadow: V },
+            { num: "-80%", label: "Tiempo de respuesta al cliente", color: "#fff", bg: V, shadow: "#000" },
+            { num: "+30%", label: "Más productividad desde el primer mes", color: "#000", bg: "#fff", shadow: V },
+          ].map((s, i) => (
+            <motion.div
+              key={s.num}
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.8 + i * 0.15 }}
+              whileHover={{ y: -6, x: -6, boxShadow: `12px 12px 0px ${s.shadow}` }}
+              className="flex-1 min-w-0 border-[4px] border-black p-6 md:p-8 flex flex-col justify-between transition-all"
+              style={{ background: s.bg, boxShadow: `6px 6px 0px ${s.shadow}` }}
+            >
+              <p className="text-4xl sm:text-5xl md:text-7xl font-black leading-none mb-6" style={{ color: s.color }}>{s.num}</p>
+              <p className="text-sm font-black uppercase tracking-[0.2em] opacity-90 leading-relaxed" style={{ color: s.color }}>{s.label}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
-// Header
-function HeaderContent() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollY } = useScroll();
-  
-  const backgroundColor = useTransform(
-    scrollY,
-    [0, 100],
-    ["rgba(255, 255, 255, 0)", "rgba(255, 255, 255, 0.95)"]
+// ─── PROBLEMA ─────────────────────────────────────────────────────────────────
+function ProblemSection({ onAudit }: { onAudit: () => void }) {
+  const symptoms = [
+    "Gestionas reservas y agendas a mano, una por una",
+    "Pierdes horas enviando recordatorios que podrían salir solos",
+    "Copias los mismos datos de una plataforma a otra cada día",
+    "Tu equipo resuelve las mismas consultas una y otra vez",
+    "Pierdes clientes porque tardas demasiado en responder",
+  ];
+
+  return (
+    <div className="relative w-full border-b-4 border-black" style={{ background: B }}>
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="border-b-4 border-white/10 pb-8 mb-12"
+        >
+          <h2 className="text-[clamp(32px,5vw,80px)] font-black text-white uppercase tracking-tight leading-[0.95]">
+            ¿QUÉ TAREAS OS ESTÁN<br />QUITANDO TIEMPO<br />CADA SEMANA?
+          </h2>
+        </motion.div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <ul className="space-y-0">
+            {symptoms.map((symptom, i) => (
+              <motion.li
+                key={symptom}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.1 }}
+                className="flex items-start gap-4 border-b border-white/10 py-5"
+              >
+                <span className="mt-1 w-5 h-5 flex-shrink-0 flex items-center justify-center border-2 border-white/20 text-white/30 text-xs font-black">
+                  ✕
+                </span>
+                <p className="text-lg md:text-xl text-white/70 font-medium">{symptom}</p>
+              </motion.li>
+            ))}
+          </ul>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="flex flex-col justify-between h-full"
+          >
+            <div
+              className="border-2 p-8 md:p-10"
+              style={{ borderColor: V }}
+            >
+              <p className="text-2xl md:text-3xl text-white font-medium leading-relaxed mb-8">
+                Cada punto de esta lista tiene solución. Y la implementamos sin frenar tu actividad.
+              </p>
+              <motion.button
+                onClick={onAudit}
+                whileHover={{ x: 4, y: -4 }}
+                className="inline-block text-white text-base font-black uppercase tracking-widest px-8 py-4 cursor-pointer"
+                style={{ background: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.5)", border: `2px solid ${V}` }}
+              >
+                QUIERO RESOLVERLO →
+              </motion.button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
   );
-  
-  const backdropBlur = useTransform(
-    scrollY,
-    [0, 100],
-    ["blur(0px)", "blur(12px)"]
+}
+
+// ─── QUÉ AUTOMATIZO ───────────────────────────────────────────────────────────
+function AutomationSection({ onAudit }: { onAudit: () => void }) {
+  const row1 = [
+    { title: "CIBERAGENTES", tag: "Chatbots con acceso a tus datos", desc: "IA que entiende texto, voz e imagen conectada a tu propia base de conocimiento. Web, WhatsApp o Telegram.", featured: false },
+    { title: "GESTIÓN DE CITAS", tag: "Reservas en piloto automático", desc: "Gestor de citas con confirmación automática y reactivación de clientes inactivos.", featured: true },
+    { title: "PROCESAR DOCS", tag: "Extracción de datos sin intervención", desc: "Recibos, albaranes o formularios: la IA los lee, extrae los datos y los clasifica en segundos.", featured: false },
+    { title: "REPUTACIÓN ONLINE", tag: "Reseñas positivas sin esfuerzo", desc: "Solicitud automática post-servicio y respuesta inteligente a valoraciones negativas.", featured: true },
+    { title: "CENTRAL DE DATOS", tag: "Todas tus fuentes en un solo panel", desc: "Conecta CRM, Excel y web en un único cuadro de mando actualizado en tiempo real.", featured: false },
+  ];
+
+  const row2 = [
+    { title: "NEWSLETTERS", tag: "Boletines que se escriben solos", desc: "El sistema genera el contenido, segmenta tu base de suscriptores y programa el envío automáticamente.", featured: false },
+    { title: "VOZ Y CHAT 24/7", tag: "Atención telefónica ininterrumpida", desc: "La IA atiende llamadas, transcribe cada conversación y registra lo importante en tu sistema.", featured: true },
+    { title: "REDES SOCIALES", tag: "De imagen estática a vídeo viral", desc: "Convierte tus fotos en Reels dinámicos, genera copys nativos y publica en todas tus redes.", featured: false },
+    { title: "CAPTACIÓN LEADS", tag: "Prospección B2B sin desgaste", desc: "Sistemas que rastrean el mercado, filtran contactos clave y lanzan campañas de email personalizadas.", featured: true },
+    { title: "EMAILS CON IA", tag: "Respuestas inteligentes automáticas", desc: "Un agente lee tus correos, los entiende y redacta respuestas, derivando cada hilo al responsable adecuado.", featured: false },
+    { title: "WEB SCRAPING", tag: "Vigilancia masiva de datos públicos", desc: "Captura precios de competencia, licitaciones o prospectos B2B de cualquier web de forma automática.", featured: false },
+  ];
+
+  type CardItem = { title: string; tag: string; desc: string; featured: boolean };
+  const renderCard = (c: CardItem, i: number) => (
+    <div
+      key={i}
+      className={`w-[280px] md:w-[360px] shrink-0 border-4 border-black px-6 py-8 md:px-8 md:py-10 flex flex-col gap-3 relative ${
+        c.featured ? "bg-black" : "bg-white"
+      }`}
+      style={{ boxShadow: `6px 6px 0px ${V}` }}
+    >
+      {c.featured && (
+        <div className="absolute -top-3 right-3 px-3 py-1.5 border-3 border-black bg-white" style={{ transform: "rotate(2deg)" }}>
+          <span className="text-[10px] md:text-xs font-black uppercase tracking-widest text-black leading-none">MÁS VENDIDO</span>
+        </div>
+      )}
+      <h3 className={`text-lg md:text-2xl font-black uppercase tracking-tight leading-none ${c.featured ? "text-white" : "text-black"}`}>{c.title}</h3>
+      <p className="text-base md:text-lg font-black uppercase tracking-widest" style={{ color: V }}>{c.tag}</p>
+      <p className={`text-base md:text-lg font-medium leading-relaxed ${c.featured ? "text-white/60" : "text-zinc-500"}`}>{c.desc}</p>
+    </div>
   );
 
   return (
-    <motion.div 
-      ref={ref}
-      style={{ 
-        backgroundColor,
-        backdropFilter: backdropBlur,
-        WebkitBackdropFilter: backdropBlur
-      }}
-      className="flex h-20 items-center justify-between px-24 border-b border-gray-200/50"
-    >
-      <div className="w-12 h-12">
-        <img src={imgImageAmon} alt="Amōn" className="w-full h-full object-cover" />
+    <div id="automatizo" className="bg-white relative w-full border-b-4 border-black overflow-hidden">
+      <style>{`
+        @keyframes marquee {
+          0% { transform: translateX(0%); }
+          100% { transform: translateX(-50%); }
+        }
+        @keyframes marquee-reverse {
+          0% { transform: translateX(-50%); }
+          100% { transform: translateX(0%); }
+        }
+        .animate-marquee {
+          animation: marquee 60s linear infinite;
+        }
+        .animate-marquee-reverse {
+          animation: marquee-reverse 60s linear infinite;
+        }
+        @media (min-width: 768px) {
+          .animate-marquee {
+            animation: marquee 40s linear infinite;
+          }
+          .animate-marquee-reverse {
+            animation: marquee-reverse 40s linear infinite;
+          }
+        }
+        .animate-marquee:hover, .animate-marquee-reverse:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
+
+      <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="border-b-4 border-black py-16 md:py-24"
+        >
+          <h2 className="text-[clamp(36px,5vw,80px)] font-black text-black uppercase tracking-tight leading-[0.95]">
+            ESTO ES LO QUE<br />AUTOMATIZAMOS.
+          </h2>
+        </motion.div>
       </div>
-      
-      <nav className="flex gap-8 items-center">
-        <motion.a 
-          whileHover={{ scale: 1.1, y: -2 }}
-          href="#" 
-          className="text-sm font-medium text-zinc-900"
+
+      <div className="py-12 md:py-20 bg-zinc-50 flex flex-col gap-8 md:gap-12">
+        <div className="flex w-max animate-marquee">
+          <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
+            {row1.map((c, i) => renderCard(c, i))}
+          </div>
+          <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
+            {row1.map((c, i) => renderCard(c, i))}
+          </div>
+        </div>
+
+        <div className="flex w-max animate-marquee-reverse">
+          <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
+            {row2.map((c, i) => renderCard(c, i))}
+          </div>
+          <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
+            {row2.map((c, i) => renderCard(c, i))}
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-zinc-50 pb-12 md:pb-16">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 text-center">
+          <p className="text-sm font-black uppercase tracking-[0.3em] text-zinc-400 mb-6">
+            Clínicas, asesorías, e-commerce y empresas de servicios ya confían en nosotros
+          </p>
+          <p className="text-lg md:text-xl font-medium text-zinc-500 mb-8">
+            Esto es una muestra. Cuéntanos tu caso y diseñamos la solución exacta.
+          </p>
+          <motion.button
+            onClick={onAudit}
+            whileHover={{ x: 4, y: -4 }}
+            className="inline-block text-white text-base md:text-lg font-black uppercase tracking-widest px-10 md:px-14 py-5 md:py-6 cursor-pointer"
+            style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
+          >
+            QUIERO ESTO PARA MI NEGOCIO →
+          </motion.button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── PROCESO ──────────────────────────────────────────────────────────────────
+function ProcessSection({ onAudit }: { onAudit: () => void }) {
+  const steps = [
+    { num: "01", title: "AUDITORÍA GRATUITA", desc: "Analizamos tu operativa, identificamos lo que se puede automatizar y te mostramos el impacto real. Sin compromiso." },
+    { num: "02", title: "PROPUESTA A MEDIDA", desc: "Recibes un plan claro, con alcance y precio cerrado. Sabes exactamente qué vas a obtener antes de decidir." },
+    { num: "03", title: "DESARROLLO E INTEGRACIÓN", desc: "Montamos el sistema, lo integramos en tu día a día y te acompañamos hasta que tu equipo lo domine." },
+    { num: "04", title: "PUESTA EN MARCHA + SOPORTE", desc: "Todo en marcha. Verificamos que funcione y seguimos contigo para ajustes y mejoras." },
+  ];
+
+  return (
+    <div id="proceso" className="bg-white relative w-full border-b-4 border-black">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="border-b-4 border-black pb-8 mb-0"
         >
-          Diseño Web
-        </motion.a>
-        <motion.a 
-          whileHover={{ scale: 1.1, y: -2 }}
-          href="#" 
-          className="text-sm font-medium text-zinc-900"
+          <h2 className="text-[clamp(36px,5vw,72px)] font-black text-black uppercase tracking-tight leading-[0.95]">
+            ASÍ<br />TRABAJAMOS.
+          </h2>
+        </motion.div>
+        {steps.map((step, i) => (
+          <motion.div
+            key={step.num}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4, delay: i * 0.1 }}
+            className="flex flex-col md:grid md:grid-cols-[80px_1fr] items-start gap-3 md:gap-8 border-b-4 border-black py-8 md:py-10"
+          >
+            <div>
+              <p className="text-5xl md:text-7xl font-black leading-none" style={{ color: V }}>{step.num}</p>
+            </div>
+            <div>
+              <h3 className="text-lg md:text-2xl font-black text-black uppercase tracking-tight mb-3">{step.title}</h3>
+              <p className="text-lg md:text-xl text-zinc-500 max-w-2xl font-medium leading-relaxed">{step.desc}</p>
+            </div>
+          </motion.div>
+        ))}
+
+        <div className="py-10 md:py-12 flex justify-center">
+          <motion.button
+            onClick={onAudit}
+            whileHover={{ x: 4, y: -4 }}
+            className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
+            style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
+          >
+            QUIERO AUTOMATIZAR →
+          </motion.button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+
+// ─── FOOTER ──────────────────────────────────────────────────────────────────
+function FooterSection({ onAudit }: { onAudit: () => void }) {
+  return (
+    <footer className="bg-black border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-5 md:px-16 py-16 text-center">
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-white/30 mb-4">¿HABLAMOS?</p>
+        <h3 className="text-[clamp(24px,4vw,48px)] font-black text-white uppercase tracking-tight leading-[0.95] mb-3">
+          TU NEGOCIO MERECE<br />FUNCIONAR SOLO.
+        </h3>
+        <p className="text-sm text-white/40 font-medium mb-8">Pide tu auditoría gratuita. Te demostramos el impacto en 30 minutos.</p>
+        <motion.button
+          onClick={onAudit}
+          whileHover={{ x: -4, y: -4 }}
+          className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
+          style={{ background: V, boxShadow: "5px 5px 0 rgba(67,0,255,0.5)", border: `3px solid ${V}` }}
         >
-          Automatización
-        </motion.a>
-        <motion.a 
-          whileHover={{ scale: 1.1, y: -2 }}
-          href="#" 
-          className="text-sm font-medium text-zinc-900"
-        >
-          Contacto
-        </motion.a>
-      </nav>
-      
-      <motion.button
-        whileHover={{ scale: 1.1, rotate: 2 }}
-        whileTap={{ scale: 0.95 }}
-        className="bg-zinc-900 text-white px-6 py-2 rounded-full text-sm font-semibold"
+          PEDIR AUDITORÍA GRATUITA →
+        </motion.button>
+      </div>
+      <div className="border-t border-white/10 py-8 px-5 md:px-16">
+        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6">
+          <a href="/" className="font-black text-xl uppercase tracking-widest text-white md:justify-self-start">
+            AMŌN
+          </a>
+          <p className="text-sm font-semibold uppercase tracking-widest text-white/40 md:justify-self-center">
+            © 2026 AMŌN · Barcelona
+          </p>
+          <a
+            href="/automatizacion"
+            className="text-sm font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors md:justify-self-end"
+          >
+            Automatización
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ─── HEADER ───────────────────────────────────────────────────────────────────
+function Header({ onAudit }: { onAudit: () => void }) {
+  const { scrollY } = useScroll();
+  const borderColor = useTransform(scrollY, [0, 80], ["rgba(255,255,255,0.05)", "rgba(255,255,255,0.12)"]);
+  const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const goingDown = y > last;
+
+        if (y < 40) setHidden(false);
+        else if (goingDown && y - last > 6) setHidden(true);
+        else if (!goingDown && last - y > 6) setHidden(false);
+
+        last = y;
+        ticking = false;
+      });
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <>
+      <motion.header
+        style={{ borderColor, backgroundColor: "#000" }}
+        initial={false}
+        animate={{ y: hidden ? "-110%" : "0%" }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+        className="flex h-40 md:h-44 items-center justify-between px-6 md:px-16 border-b-2"
       >
-        Empezar
-      </motion.button>
-    </motion.div>
+        <a href="/" className="flex items-center">
+          <img
+            src={logoAmon}
+            alt="AMŌN"
+            className="h-20 md:h-24 w-auto"
+            draggable={false}
+          />
+        </a>
+        <nav className="hidden md:flex items-center">
+          {([["Automatización", "#automatizo"], ["Proceso", "#proceso"]] as [string, string][]).map(([link, href]) => (
+            <motion.a
+              key={link}
+              href={href}
+              whileHover={{ background: V, color: "#fff" }}
+              className="text-base md:text-lg font-black uppercase tracking-[0.15em] text-white px-6 py-4 border-r border-white/10 transition-colors"
+            >
+              {link}
+            </motion.a>
+          ))}
+          <motion.button
+            onClick={onAudit}
+            whileHover={{ background: V, color: "#fff" }}
+            className="text-base md:text-lg font-black uppercase tracking-[0.15em] text-white px-6 py-4 transition-colors cursor-pointer"
+          >
+            Contacto
+          </motion.button>
+        </nav>
+        <div className="flex items-center gap-3">
+          <motion.button
+            onClick={onAudit}
+            whileHover={{ x: -3, y: -3 }}
+            className="hidden md:inline-block text-base md:text-lg font-black uppercase tracking-widest px-10 py-5 text-white border-2 cursor-pointer"
+            style={{ background: V, borderColor: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.45)" }}
+          >
+            QUIERO AUTOMATIZAR
+          </motion.button>
+          <motion.button
+            className="md:hidden flex flex-col gap-1.5 p-2 text-white"
+            onClick={() => setOpen((o) => !o)}
+            aria-label="Menu"
+          >
+            <motion.span animate={{ rotate: open ? 45 : 0, y: open ? 8 : 0 }} className="block w-6 h-0.5 bg-current origin-center" />
+            <motion.span animate={{ opacity: open ? 0 : 1 }} className="block w-6 h-0.5 bg-current" />
+            <motion.span animate={{ rotate: open ? -45 : 0, y: open ? -8 : 0 }} className="block w-6 h-0.5 bg-current origin-center" />
+          </motion.button>
+        </div>
+      </motion.header>
+      {open && (
+        <div className="fixed inset-0 z-40 flex flex-col pt-16 bg-[#18181b]">
+          {([["Automatización", "#automatizo"], ["Proceso", "#proceso"]] as [string, string][]).map(([link, href]) => (
+            <a key={link} href={href} onClick={() => setOpen(false)} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10">
+              {link}
+            </a>
+          ))}
+          <button onClick={() => { setOpen(false); onAudit(); }} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10 text-left cursor-pointer">
+            Contacto
+          </button>
+          <button onClick={() => { setOpen(false); onAudit(); }} className="mx-8 mt-8 text-center text-lg font-black uppercase tracking-widest px-6 py-5 text-white cursor-pointer" style={{ background: V }}>
+            QUIERO AUTOMATIZAR
+          </button>
+        </div>
+      )}
+    </>
   );
 }

@@ -1,13 +1,22 @@
-import MakeThisWebsiteReal from "../imports/MakeThisWebsiteReal";
+import { Routes, Route } from "react-router-dom";
+import ParallaxMakeThisWebsiteReal from "./components/ParallaxMakeThisWebsiteReal";
 import LogoHero from "./components/LogoHero";
+import Automatizacion from "./components/Automatizacion";
 
 export default function App() {
   return (
-    <div className="size-full overflow-y-auto relative bg-white">
-      <LogoHero />
-      <div className="relative z-20">
-        <MakeThisWebsiteReal />
-      </div>
-    </div>
+    <Routes>
+      <Route path="/" element={
+        <div className="relative w-full bg-[#18181b] overflow-x-hidden">
+          <div className="sticky top-0 h-screen w-full z-0">
+            <LogoHero />
+          </div>
+          <div className="relative z-10 w-full bg-transparent">
+            <ParallaxMakeThisWebsiteReal />
+          </div>
+        </div>
+      } />
+      <Route path="/automatizacion" element={<Automatizacion />} />
+    </Routes>
   );
 }
