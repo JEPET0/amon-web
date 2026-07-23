@@ -622,7 +622,7 @@ function FooterSection({ onAudit }: { onAudit: () => void }) {
           className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
           style={{ background: V, boxShadow: "5px 5px 0 rgba(67,0,255,0.5)", border: `3px solid ${V}` }}
         >
-          HABLEMOS DE TU PROYECTO →
+          CUÉNTANOS TU IDEA →
         </motion.button>
         <div className="mt-10 flex justify-center">
           <Link

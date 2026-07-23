@@ -21,6 +21,9 @@ export default function LogoPortada() {
         className="pointer-events-none absolute bottom-8 md:bottom-10 left-1/2 -translate-x-1/2"
       >
         <div className="flex flex-col items-center gap-4">
+          <p className="text-sm md:text-base font-medium tracking-wide text-white/70 text-center px-6">
+            Automatización de procesos para negocios
+          </p>
           <span className="text-sm md:text-base font-black uppercase tracking-[0.35em] text-white/60">
             Desliza
           </span>
