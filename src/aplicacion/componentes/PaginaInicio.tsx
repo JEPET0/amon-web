@@ -1,10 +1,12 @@
 import { useScroll, useTransform, motion, AnimatePresence } from "motion/react";
 import { useEffect, useState, type FormEvent } from "react";
-import logoAmon from "@/assets/LOGO_AMON_BLANCO_PUNTO_AZUL.png";
+import { Link } from "react-router-dom";
+import BotonSubir from "./BotonSubir";
+import { enviarAuditoria } from "../servicios/enviarAuditoria";
 
-const WEB3FORMS_KEY = "55952e1c-06b7-4a27-b70d-297c1cc1af6a";
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY?.trim() ?? "";
 
-export default function ParallaxMakeThisWebsiteReal() {
+export default function PaginaInicio() {
   const [showAudit, setShowAudit] = useState(false);
 
   return (
@@ -25,35 +27,44 @@ export default function ParallaxMakeThisWebsiteReal() {
 // ─── AUDIT MODAL ──────────────────────────────────────────────────────────────
 function AuditModal({ onClose }: { onClose: () => void }) {
   const [form, setForm] = useState({
-    nombre: "", email: "", telefono: "", empresa: "", sector: "",
-    empleados: "", facturacion: "", problema: "", herramientas: "", mensaje: "",
+    nombre: "", email: "", prefijo: "+34", telefono: "", empresa: "", sector: "",
+    empleados: "", herramientas: "", mensaje: "",
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("Error al enviar. Inténtalo de nuevo.");
+  const telefonoCompleto = form.telefono.trim() ? `${form.prefijo} ${form.telefono.trim()}` : "";
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.nombre || !form.email) return;
+    if (!WEB3FORMS_KEY) {
+      setErrorMessage("Falta la configuración del formulario.");
+      setStatus("error");
+      return;
+    }
     setStatus("sending");
+    setErrorMessage("Error al enviar. Inténtalo de nuevo.");
     try {
-      await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      await enviarAuditoria({
+        payload: {
           access_key: WEB3FORMS_KEY,
           subject: `🟣 Nueva auditoría: ${form.nombre} — ${form.sector || "Sin sector"}`,
           from_name: "AMŌN Web",
           ...form,
+          telefono: telefonoCompleto,
           source: "web-amon-audit",
           timestamp: new Date().toISOString(),
-        }),
+        },
       });
+
       setStatus("sent");
     } catch {
+      setErrorMessage("No se ha podido enviar ahora mismo. Prueba de nuevo en unos minutos.");
       setStatus("error");
     }
   };
 
-  const inputClass = "w-full bg-transparent text-base md:text-lg text-black placeholder-zinc-400 outline-none py-4 font-medium";
+  const inputClass = "w-full bg-transparent text-lg md:text-xl text-black placeholder-zinc-400 outline-none py-5 font-medium";
   const dividerClass = "border-b-2 border-zinc-200 focus-within:border-[#4300FF] transition-colors";
 
   return (
@@ -68,7 +79,7 @@ function AuditModal({ onClose }: { onClose: () => void }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: 40 }}
         transition={{ duration: 0.4 }}
-        className="relative w-full max-w-2xl mx-4 my-8 md:my-16"
+        className="relative w-full max-w-3xl mx-4 my-8 md:my-16"
       >
         {/* Close */}
         <button
@@ -96,18 +107,18 @@ function AuditModal({ onClose }: { onClose: () => void }) {
         ) : (
           <>
             <div className="mb-10 md:mb-14">
-              <p className="text-xs font-black uppercase tracking-[0.3em] mb-4" style={{ color: V }}>AUDITORÍA GRATUITA</p>
+              <p className="text-sm font-black uppercase tracking-[0.3em] mb-4" style={{ color: V }}>AUDITORÍA GRATUITA</p>
               <h2 className="text-[clamp(28px,4vw,48px)] font-black text-black uppercase tracking-tight leading-[0.95] mb-4">
                 CUÉNTANOS<br />TU CASO.
               </h2>
-              <p className="text-base text-zinc-500 font-medium">
+              <p className="text-lg md:text-xl text-zinc-500 font-medium leading-relaxed">
                 Con esta información preparamos una propuesta concreta antes de la primera llamada.
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-0">
               {/* Datos de contacto */}
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 pt-6 pb-2">DATOS DE CONTACTO</p>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-6 pb-3">DATOS DE CONTACTO</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
                 <div className={dividerClass}>
                   <input type="text" placeholder="Nombre *" required value={form.nombre} onChange={(e) => setForm(f => ({ ...f, nombre: e.target.value }))} className={inputClass} />
@@ -115,8 +126,63 @@ function AuditModal({ onClose }: { onClose: () => void }) {
                 <div className={dividerClass}>
                   <input type="email" placeholder="Email *" required value={form.email} onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} className={inputClass} />
                 </div>
-                <div className={dividerClass}>
-                  <input type="tel" placeholder="Teléfono" value={form.telefono} onChange={(e) => setForm(f => ({ ...f, telefono: e.target.value }))} className={inputClass} />
+                <div className={`${dividerClass} flex items-center gap-4`}>
+                  <select
+                    value={form.prefijo}
+                    onChange={(e) => setForm(f => ({ ...f, prefijo: e.target.value }))}
+                    className="bg-transparent text-lg md:text-xl text-black outline-none py-5 pr-2 font-medium cursor-pointer"
+                    aria-label="Prefijo telefónico"
+                  >
+                    <option value="+34">+34</option>
+                    <option value="+1">+1</option>
+                    <option value="+30">+30</option>
+                    <option value="+31">+31</option>
+                    <option value="+32">+32</option>
+                    <option value="+33">+33</option>
+                    <option value="+36">+36</option>
+                    <option value="+40">+40</option>
+                    <option value="+41">+41</option>
+                    <option value="+43">+43</option>
+                    <option value="+39">+39</option>
+                    <option value="+44">+44</option>
+                    <option value="+45">+45</option>
+                    <option value="+46">+46</option>
+                    <option value="+47">+47</option>
+                    <option value="+48">+48</option>
+                    <option value="+49">+49</option>
+                    <option value="+351">+351</option>
+                    <option value="+352">+352</option>
+                    <option value="+353">+353</option>
+                    <option value="+354">+354</option>
+                    <option value="+355">+355</option>
+                    <option value="+356">+356</option>
+                    <option value="+357">+357</option>
+                    <option value="+358">+358</option>
+                    <option value="+359">+359</option>
+                    <option value="+370">+370</option>
+                    <option value="+371">+371</option>
+                    <option value="+372">+372</option>
+                    <option value="+373">+373</option>
+                    <option value="+374">+374</option>
+                    <option value="+375">+375</option>
+                    <option value="+376">+376</option>
+                    <option value="+377">+377</option>
+                    <option value="+378">+378</option>
+                    <option value="+380">+380</option>
+                    <option value="+381">+381</option>
+                    <option value="+382">+382</option>
+                    <option value="+385">+385</option>
+                    <option value="+386">+386</option>
+                    <option value="+389">+389</option>
+                  </select>
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    placeholder="Teléfono"
+                    value={form.telefono}
+                    onChange={(e) => setForm(f => ({ ...f, telefono: e.target.value }))}
+                    className={`${inputClass} min-w-0`}
+                  />
                 </div>
                 <div className={dividerClass}>
                   <input type="text" placeholder="Empresa o negocio" value={form.empresa} onChange={(e) => setForm(f => ({ ...f, empresa: e.target.value }))} className={inputClass} />
@@ -124,7 +190,7 @@ function AuditModal({ onClose }: { onClose: () => void }) {
               </div>
 
               {/* Sobre tu negocio */}
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-2">SOBRE TU NEGOCIO</p>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-3">SOBRE TU NEGOCIO</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
                 <div className={dividerClass}>
                   <select value={form.sector} onChange={(e) => setForm(f => ({ ...f, sector: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.sector ? "text-zinc-400" : ""}`}>
@@ -156,14 +222,11 @@ function AuditModal({ onClose }: { onClose: () => void }) {
               </div>
 
               {/* El problema */}
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-2">¿EN QUÉ PODEMOS AYUDARTE?</p>
-              <div className={dividerClass}>
-                <input type="text" placeholder="¿Cuál es tu mayor dolor de cabeza operativo?" value={form.problema} onChange={(e) => setForm(f => ({ ...f, problema: e.target.value }))} className={inputClass} />
-              </div>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-3">¿EN QUÉ PODEMOS AYUDARTE?</p>
               <div className={dividerClass}>
                 <textarea
-                  placeholder="Cuéntanos lo que quieras: contexto, ideas, dudas..."
-                  rows={4}
+                  placeholder="Cuéntanos brevemente qué te gustaría mejorar o en qué necesitas ayuda"
+                  rows={5}
                   value={form.mensaje}
                   onChange={(e) => setForm(f => ({ ...f, mensaje: e.target.value }))}
                   className={`${inputClass} resize-none`}
@@ -185,11 +248,11 @@ function AuditModal({ onClose }: { onClose: () => void }) {
                       <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
                       ENVIANDO...
                     </span>
-                  ) : "SOLICITAR AUDITORÍA GRATUITA →"}
+                  ) : "PIDE UNA AUDITORÍA →"}
                 </motion.button>
                 {status === "error" && (
                   <p className="text-center text-xs font-medium text-red-400 mt-3">
-                    Error al enviar. Inténtalo de nuevo.
+                    {errorMessage}
                   </p>
                 )}
 
@@ -232,7 +295,7 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
             className="max-w-2xl text-lg sm:text-xl md:text-2xl text-zinc-500 font-medium leading-snug"
           >
             Nos dedicamos a automatizar y ordenar procesos dentro de negocios. Para que{" "}
-            <span className="text-black font-black">el trabajo repetitivo deje de depender de vosotros</span> y el día a día funcione con calma y control.
+            <span className="text-black font-black">el trabajo repetitivo deje de depender de ti</span> y el día a día funcione con calma y control.
           </motion.p>
           <div className="md:ml-auto flex-shrink-0">
             <motion.button
@@ -244,7 +307,7 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
               className="inline-block text-white text-base font-black uppercase tracking-widest px-8 py-4 cursor-pointer"
               style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
             >
-              AUDITORÍA GRATIS →
+              PIDE UNA AUDITORÍA →
             </motion.button>
           </div>
         </div>
@@ -269,7 +332,9 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
             </motion.div>
           ))}
         </div>
+
       </div>
+
     </div>
   );
 }
@@ -295,7 +360,7 @@ function ProblemSection({ onAudit }: { onAudit: () => void }) {
           className="border-b-4 border-white/10 pb-8 mb-12"
         >
           <h2 className="text-[clamp(32px,5vw,80px)] font-black text-white uppercase tracking-tight leading-[0.95]">
-            ¿QUÉ TAREAS OS ESTÁN<br />QUITANDO TIEMPO<br />CADA SEMANA?
+            ¿QUÉ TAREAS TE ESTÁN<br />QUITANDO TIEMPO<br />CADA SEMANA?
           </h2>
         </motion.div>
 
@@ -350,6 +415,7 @@ function ProblemSection({ onAudit }: { onAudit: () => void }) {
 
 // ─── QUÉ AUTOMATIZO ───────────────────────────────────────────────────────────
 function AutomationSection({ onAudit }: { onAudit: () => void }) {
+  const [pausedRow, setPausedRow] = useState<"row1" | "row2" | null>(null);
   const row1 = [
     { title: "CIBERAGENTES", tag: "Chatbots con acceso a tus datos", desc: "IA que entiende texto, voz e imagen conectada a tu propia base de conocimiento. Web, WhatsApp o Telegram.", featured: false },
     { title: "GESTIÓN DE CITAS", tag: "Reservas en piloto automático", desc: "Gestor de citas con confirmación automática y reactivación de clientes inactivos.", featured: true },
@@ -361,19 +427,24 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
   const row2 = [
     { title: "NEWSLETTERS", tag: "Boletines que se escriben solos", desc: "El sistema genera el contenido, segmenta tu base de suscriptores y programa el envío automáticamente.", featured: false },
     { title: "VOZ Y CHAT 24/7", tag: "Atención telefónica ininterrumpida", desc: "La IA atiende llamadas, transcribe cada conversación y registra lo importante en tu sistema.", featured: true },
-    { title: "REDES SOCIALES", tag: "De imagen estática a vídeo viral", desc: "Convierte tus fotos en Reels dinámicos, genera copys nativos y publica en todas tus redes.", featured: false },
+    { title: "REDES SOCIALES", tag: "Creación de contenido automatizada", desc: "El sistema diseña publicaciones, redacta copys optimizados y gestiona el calendario de tus redes por ti.", featured: false },
     { title: "CAPTACIÓN LEADS", tag: "Prospección B2B sin desgaste", desc: "Sistemas que rastrean el mercado, filtran contactos clave y lanzan campañas de email personalizadas.", featured: true },
     { title: "EMAILS CON IA", tag: "Respuestas inteligentes automáticas", desc: "Un agente lee tus correos, los entiende y redacta respuestas, derivando cada hilo al responsable adecuado.", featured: false },
-    { title: "WEB SCRAPING", tag: "Vigilancia masiva de datos públicos", desc: "Captura precios de competencia, licitaciones o prospectos B2B de cualquier web de forma automática.", featured: false },
+    { title: "WEB SCRAPING", tag: "Vigilancia de datos públicos", desc: "Captura precios de competencia, licitaciones o prospectos B2B de cualquier web de forma automática.", featured: false },
   ];
 
   type CardItem = { title: string; tag: string; desc: string; featured: boolean };
-  const renderCard = (c: CardItem, i: number) => (
+  const toggleRow = (row: "row1" | "row2") => {
+    setPausedRow((current) => (current === row ? null : row));
+  };
+
+  const renderCard = (c: CardItem, i: number, row: "row1" | "row2") => (
     <div
-      key={i}
+      key={`${row}-${i}`}
+      onClick={() => toggleRow(row)}
       className={`w-[280px] md:w-[360px] shrink-0 border-4 border-black px-6 py-8 md:px-8 md:py-10 flex flex-col gap-3 relative ${
         c.featured ? "bg-black" : "bg-white"
-      }`}
+      } cursor-pointer select-none`}
       style={{ boxShadow: `6px 6px 0px ${V}` }}
     >
       {c.featured && (
@@ -412,9 +483,6 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
             animation: marquee-reverse 40s linear infinite;
           }
         }
-        .animate-marquee:hover, .animate-marquee-reverse:hover {
-          animation-play-state: paused;
-        }
       `}</style>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8">
@@ -426,27 +494,33 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
           className="border-b-4 border-black py-16 md:py-24"
         >
           <h2 className="text-[clamp(36px,5vw,80px)] font-black text-black uppercase tracking-tight leading-[0.95]">
-            ESTO ES LO QUE<br />AUTOMATIZAMOS.
+            ¿QUÉ PODEMOS<br />AUTOMATIZAR?
           </h2>
         </motion.div>
       </div>
 
       <div className="py-12 md:py-20 bg-zinc-50 flex flex-col gap-8 md:gap-12">
-        <div className="flex w-max animate-marquee">
+        <div
+          className="flex w-max animate-marquee"
+          style={{ animationPlayState: pausedRow === "row1" ? "paused" : "running" }}
+        >
           <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
-            {row1.map((c, i) => renderCard(c, i))}
+            {row1.map((c, i) => renderCard(c, i, "row1"))}
           </div>
           <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
-            {row1.map((c, i) => renderCard(c, i))}
+            {row1.map((c, i) => renderCard(c, i, "row1"))}
           </div>
         </div>
 
-        <div className="flex w-max animate-marquee-reverse">
+        <div
+          className="flex w-max animate-marquee-reverse"
+          style={{ animationPlayState: pausedRow === "row2" ? "paused" : "running" }}
+        >
           <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
-            {row2.map((c, i) => renderCard(c, i))}
+            {row2.map((c, i) => renderCard(c, i, "row2"))}
           </div>
           <div className="flex gap-6 md:gap-8 pr-6 md:pr-8">
-            {row2.map((c, i) => renderCard(c, i))}
+            {row2.map((c, i) => renderCard(c, i, "row2"))}
           </div>
         </div>
       </div>
@@ -539,32 +613,24 @@ function FooterSection({ onAudit }: { onAudit: () => void }) {
       <div className="max-w-7xl mx-auto px-5 md:px-16 py-16 text-center">
         <p className="text-xs font-black uppercase tracking-[0.3em] text-white/30 mb-4">¿HABLAMOS?</p>
         <h3 className="text-[clamp(24px,4vw,48px)] font-black text-white uppercase tracking-tight leading-[0.95] mb-3">
-          TU NEGOCIO MERECE<br />FUNCIONAR SOLO.
+          TU NEGOCIO PUEDE<br />FUNCIONAR SOLO.
         </h3>
-        <p className="text-sm text-white/40 font-medium mb-8">Pide tu auditoría gratuita. Te demostramos el impacto en 30 minutos.</p>
+        <p className="text-sm text-white/40 font-medium mb-8">Pide auditoría. Te demostramos el impacto en 30 minutos.</p>
         <motion.button
           onClick={onAudit}
           whileHover={{ x: -4, y: -4 }}
           className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
           style={{ background: V, boxShadow: "5px 5px 0 rgba(67,0,255,0.5)", border: `3px solid ${V}` }}
         >
-          PEDIR AUDITORÍA GRATUITA →
+          PIDE UNA AUDITORÍA →
         </motion.button>
-      </div>
-      <div className="border-t border-white/10 py-8 px-5 md:px-16">
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] items-center gap-6">
-          <a href="/" className="font-black text-xl uppercase tracking-widest text-white md:justify-self-start">
-            AMŌN
-          </a>
-          <p className="text-sm font-semibold uppercase tracking-widest text-white/40 md:justify-self-center">
-            © 2026 AMŌN · Barcelona
-          </p>
-          <a
-            href="/automatizacion"
-            className="text-sm font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors md:justify-self-end"
+        <div className="mt-10 flex justify-center">
+          <Link
+            to="/politica-de-privacidad"
+            className="text-xs font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors"
           >
-            Automatización
-          </a>
+            Política de privacidad
+          </Link>
         </div>
       </div>
     </footer>
@@ -577,6 +643,7 @@ function Header({ onAudit }: { onAudit: () => void }) {
   const borderColor = useTransform(scrollY, [0, 80], ["rgba(255,255,255,0.05)", "rgba(255,255,255,0.12)"]);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -593,6 +660,7 @@ function Header({ onAudit }: { onAudit: () => void }) {
         else if (goingDown && y - last > 6) setHidden(true);
         else if (!goingDown && last - y > 6) setHidden(false);
 
+        setShowBackToTop(y > 220);
         last = y;
         ticking = false;
       });
@@ -605,27 +673,19 @@ function Header({ onAudit }: { onAudit: () => void }) {
   return (
     <>
       <motion.header
-        style={{ borderColor, backgroundColor: "#000" }}
+        style={{ borderColor, backgroundColor: B }}
         initial={false}
         animate={{ y: hidden ? "-110%" : "0%" }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="flex h-40 md:h-44 items-center justify-between px-6 md:px-16 border-b-2"
+        className="relative flex h-40 md:h-44 items-center justify-center xl:justify-end px-6 xl:px-16"
       >
-        <a href="/" className="flex items-center">
-          <img
-            src={logoAmon}
-            alt="AMŌN"
-            className="h-20 md:h-24 w-auto"
-            draggable={false}
-          />
-        </a>
-        <nav className="hidden md:flex items-center">
-          {([["Automatización", "#automatizo"], ["Proceso", "#proceso"]] as [string, string][]).map(([link, href]) => (
+        <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 xl:flex items-center">
+          {([["Soluciones", "#automatizo"], ["Cómo trabajamos", "#proceso"]] as [string, string][]).map(([link, href]) => (
             <motion.a
               key={link}
               href={href}
               whileHover={{ background: V, color: "#fff" }}
-              className="text-base md:text-lg font-black uppercase tracking-[0.15em] text-white px-6 py-4 border-r border-white/10 transition-colors"
+              className="text-lg font-black uppercase tracking-[0.15em] text-white px-6 2xl:px-7 py-4 border-r border-white/10 transition-colors"
             >
               {link}
             </motion.a>
@@ -633,7 +693,7 @@ function Header({ onAudit }: { onAudit: () => void }) {
           <motion.button
             onClick={onAudit}
             whileHover={{ background: V, color: "#fff" }}
-            className="text-base md:text-lg font-black uppercase tracking-[0.15em] text-white px-6 py-4 transition-colors cursor-pointer"
+            className="text-lg font-black uppercase tracking-[0.15em] text-white px-6 2xl:px-7 py-4 transition-colors cursor-pointer"
           >
             Contacto
           </motion.button>
@@ -642,13 +702,13 @@ function Header({ onAudit }: { onAudit: () => void }) {
           <motion.button
             onClick={onAudit}
             whileHover={{ x: -3, y: -3 }}
-            className="hidden md:inline-block text-base md:text-lg font-black uppercase tracking-widest px-10 py-5 text-white border-2 cursor-pointer"
+            className="hidden xl:inline-block text-base font-black uppercase tracking-widest px-8 2xl:px-10 py-5 text-white border-2 cursor-pointer"
             style={{ background: V, borderColor: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.45)" }}
           >
             QUIERO AUTOMATIZAR
           </motion.button>
           <motion.button
-            className="md:hidden flex flex-col gap-1.5 p-2 text-white"
+            className="xl:hidden flex flex-col gap-1.5 p-2 text-white"
             onClick={() => setOpen((o) => !o)}
             aria-label="Menu"
           >
@@ -660,7 +720,17 @@ function Header({ onAudit }: { onAudit: () => void }) {
       </motion.header>
       {open && (
         <div className="fixed inset-0 z-40 flex flex-col pt-16 bg-[#18181b]">
-          {([["Automatización", "#automatizo"], ["Proceso", "#proceso"]] as [string, string][]).map(([link, href]) => (
+          <div className="flex justify-end px-6 pb-4">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="flex h-12 w-12 items-center justify-center border-2 border-white/20 text-white"
+              aria-label="Cerrar menú"
+            >
+              <span className="text-3xl font-light leading-none">×</span>
+            </button>
+          </div>
+          {([["Soluciones", "#automatizo"], ["Cómo trabajamos", "#proceso"]] as [string, string][]).map(([link, href]) => (
             <a key={link} href={href} onClick={() => setOpen(false)} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10">
               {link}
             </a>
@@ -673,6 +743,7 @@ function Header({ onAudit }: { onAudit: () => void }) {
           </button>
         </div>
       )}
+      <BotonSubir visible={showBackToTop && !open} />
     </>
   );
 }

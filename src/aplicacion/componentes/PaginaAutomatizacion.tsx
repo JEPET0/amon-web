@@ -1,7 +1,7 @@
 import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import logoAmon from "@/assets/LOGO_AMON_BLANCO_PUNTO_AZUL.png";
+import BotonSubir from "./BotonSubir";
 
 const V = "#4300FF";
 const B = "#1D1D1B";
@@ -9,10 +9,11 @@ const B = "#1D1D1B";
 // ─── Header ───────────────────────────────────────────────────────────────────
 function Header() {
   const { scrollY } = useScroll();
-  const bgColor = useTransform(scrollY, [0, 80], ["rgba(0,0,0,1)", "rgba(0,0,0,1)"]);
+  const bgColor = useTransform(scrollY, [0, 80], [B, B]);
   const borderColor = useTransform(scrollY, [0, 80], ["rgba(255,255,255,0)", "rgba(255,255,255,0.1)"]);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
     let last = window.scrollY;
@@ -29,6 +30,7 @@ function Header() {
         else if (goingDown && y - last > 6) setHidden(true);
         else if (!goingDown && last - y > 6) setHidden(false);
 
+        setShowBackToTop(y > 220);
         last = y;
         ticking = false;
       });
@@ -45,18 +47,15 @@ function Header() {
         initial={false}
         animate={{ y: hidden ? "-110%" : "0%" }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 right-0 z-50 flex h-20 md:h-24 items-center justify-between px-5 md:px-16 border-b-2"
+        className="fixed top-0 left-0 right-0 z-50 relative flex h-20 md:h-24 items-center justify-center xl:justify-end px-5 xl:px-16"
       >
-        <Link to="/" className="flex items-center">
-          <img src={logoAmon} alt="AMŌN" className="h-16 md:h-20 w-auto" draggable={false} />
-        </Link>
-        <nav className="hidden md:flex items-center">
-          {([["Inicio", "/"], ["Contacto", "/#contacto"]] as [string, string][]).map(([label, href]) => (
+        <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 xl:flex items-center">
+          {([["Inicio", "/"], ["Contacto", "#contacto"]] as [string, string][]).map(([label, href]) => (
             <motion.a
               key={label}
               href={href}
               whileHover={{ background: V, color: "#fff" }}
-              className="text-xs font-black uppercase tracking-[0.2em] text-white px-5 py-3 border-r border-white/10 transition-colors"
+              className="text-sm font-black uppercase tracking-[0.2em] text-white px-5 py-3 border-r border-white/10 transition-colors"
             >
               {label}
             </motion.a>
@@ -64,14 +63,14 @@ function Header() {
         </nav>
         <div className="flex items-center gap-3">
           <motion.a
-            href="/#contacto"
+            href="#contacto"
             whileHover={{ x: -3, y: -3 }}
-            className="hidden md:inline-block text-xs font-black uppercase tracking-widest px-6 py-3 border-2"
+            className="hidden xl:inline-block text-sm font-black uppercase tracking-widest px-6 py-3 border-2"
             style={{ background: V, color: "#fff", borderColor: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.4)" }}
           >
             QUIERO AUTOMATIZAR
           </motion.a>
-          <button className="md:hidden flex flex-col gap-1.5 p-2" onClick={() => setOpen((o) => !o)} aria-label="Menu">
+          <button className="xl:hidden flex flex-col gap-1.5 p-2" onClick={() => setOpen((o) => !o)} aria-label="Menu">
             <span className={`block w-6 h-0.5 bg-white transition-transform duration-200 ${open ? "rotate-45 translate-y-2" : ""}`} />
             <span className={`block w-6 h-0.5 bg-white transition-opacity duration-200 ${open ? "opacity-0" : ""}`} />
             <span className={`block w-6 h-0.5 bg-white transition-transform duration-200 ${open ? "-rotate-45 -translate-y-2" : ""}`} />
@@ -80,16 +79,27 @@ function Header() {
       </motion.header>
       {open && (
         <div className="fixed inset-0 z-40 flex flex-col pt-16" style={{ background: B }}>
-          {([["Inicio", "/"], ["Contacto", "/#contacto"]] as [string, string][]).map(([label, href]) => (
+          <div className="flex justify-end px-5 pb-4">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="flex h-12 w-12 items-center justify-center border-2 border-white/20 text-white"
+              aria-label="Cerrar menú"
+            >
+              <span className="text-3xl font-light leading-none">×</span>
+            </button>
+          </div>
+          {([["Inicio", "/"], ["Contacto", "#contacto"]] as [string, string][]).map(([label, href]) => (
             <a key={label} href={href} onClick={() => setOpen(false)} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10">
               {label}
             </a>
           ))}
-          <a href="/#contacto" onClick={() => setOpen(false)} className="mx-8 mt-8 text-center text-lg font-black uppercase tracking-widest px-6 py-5" style={{ background: V, color: "#fff" }}>
+          <a href="#contacto" onClick={() => setOpen(false)} className="mx-8 mt-8 text-center text-lg font-black uppercase tracking-widest px-6 py-5" style={{ background: V, color: "#fff" }}>
             QUIERO AUTOMATIZAR
           </a>
         </div>
       )}
+      <BotonSubir visible={showBackToTop && !open} />
     </>
   );
 }
@@ -132,7 +142,7 @@ function Hero() {
               className="inline-block text-white text-lg font-black uppercase tracking-widest px-10 py-5"
               style={{ background: V, boxShadow: "6px 6px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
             >
-              AUDITORÍA GRATIS →
+              PIDE UNA AUDITORÍA →
             </motion.a>
           </div>
         </div>
@@ -362,14 +372,14 @@ function Pricing() {
       name: "AUTOMATIZACIÓN BÁSICA",
       price: "Desde 1.500€",
       desc: "Para eliminar el proceso que más tiempo te roba. Primer resultado visible en 2 semanas.",
-      features: ["1 flujo de automatización", "Reservas o recordatorios", "Integración con 2 de vuestras herramientas", "Formación incluida", "Soporte 1 mes"],
+      features: ["1 flujo de automatización", "Reservas o recordatorios", "Integración con 2 de tus herramientas", "Formación incluida", "Soporte 1 mes"],
       dark: false,
     },
     {
       name: "AUTOMATIZACIÓN COMPLETA",
       price: "Desde 3.000€",
       desc: "Para dejar de lado el trabajo mecánico de una vez. Flujos completos, datos conectados, operación sin manos.",
-      features: ["Flujos ilimitados", "Reservas + fichas de clientes + facturación", "Integración con todas vuestras herramientas", "Panel de resultados semanal", "Soporte 3 meses incluido"],
+      features: ["Flujos ilimitados", "Reservas + fichas de clientes + facturación", "Integración con todas tus herramientas", "Panel de resultados semanal", "Soporte 3 meses incluido"],
       dark: true,
     },
     {
@@ -416,7 +426,7 @@ function Pricing() {
                 ))}
               </ul>
               <motion.a
-                href="/#contacto"
+                href="#contacto"
                 whileHover={{ x: -3, y: -3 }}
                 className="inline-block text-center py-4 font-black uppercase tracking-widest text-sm border-2"
                 style={{ background: t.dark ? "#fff" : V, color: t.dark ? V : "#fff", borderColor: t.dark ? "#fff" : V, boxShadow: "4px 4px 0 rgba(0,0,0,0.3)" }}
@@ -434,12 +444,12 @@ function Pricing() {
 // ─── FAQ ───────────────────────────────────────────────────────────────────────
 function FAQ() {
   const faqs = [
-    { q: "¿Necesitamos cambiar las herramientas que ya usamos?", a: "No. Trabajamos con lo que ya tenéis: calendario, WhatsApp, vuestro software de gestión, vuestro email. Las conectamos entre sí para que funcionen solas. No tiramos nada que funcione." },
-    { q: "¿Ya tenemos un sistema de reservas o fichas de clientes? ¿Podéis trabajar con él?", a: "Sí. Nos adaptamos a lo que ya tenéis. Si funciona, lo integramos con el resto. Si tiene limitaciones, os lo decimos con transparencia antes de empezar." },
-    { q: "¿Es muy complicado de mantener?", a: "No. Una vez implantado, los flujos funcionan solos. Os formamos para que podáis hacer ajustes simples sin depender de nosotros para el día a día." },
+    { q: "¿Necesitas cambiar las herramientas que ya usas?", a: "No. Trabajamos con lo que ya usas: calendario, WhatsApp, tu software de gestión, tu email. Las conectamos entre sí para que funcionen solas. No tiramos nada que funcione." },
+    { q: "¿Ya tienes un sistema de reservas o fichas de clientes? ¿Podemos trabajar con él?", a: "Sí. Nos adaptamos a lo que ya tienes. Si funciona, lo integramos con el resto. Si tiene limitaciones, te lo decimos con transparencia antes de empezar." },
+    { q: "¿Es muy complicado de mantener?", a: "No. Una vez implantado, los flujos funcionan solos. Te formamos para que puedas hacer ajustes simples sin depender de nosotros en el día a día." },
     { q: "¿Qué pasa si algo falla?", a: "Incluimos soporte activo durante el período acordado. Si algo no funciona, estamos disponibles el mismo día — no en 5 días hábiles con un ticket de soporte." },
     { q: "¿Cuánto tiempo tarda en implantarse?", a: "Entre 2 y 4 semanas, dependiendo de la complejidad. Los flujos más simples (como recordatorios de citas) pueden estar listos en menos de una semana." },
-    { q: "¿Se puede hacer por fases?", a: "Sí, y es lo que recomendamos. Empezamos por el proceso que más tiempo os roba, veis el resultado, y si queréis seguimos. No tenéis que comprometeros con todo de golpe." },
+    { q: "¿Se puede hacer por fases?", a: "Sí, y es lo que recomendamos. Empezamos por el proceso que más tiempo te roba, ves el resultado, y si quieres seguimos. No tienes que comprometerte con todo de golpe." },
   ];
 
   return (
@@ -478,7 +488,7 @@ function FAQ() {
 // ─── CTA Final ─────────────────────────────────────────────────────────────────
 function CTAFinal() {
   return (
-    <section className="border-b-4 border-black bg-black">
+    <section id="contacto" className="border-b-4 border-black bg-black">
       <div className="max-w-7xl mx-auto px-6 py-24 flex flex-col md:flex-row items-start md:items-end justify-between gap-12">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
@@ -493,7 +503,7 @@ function CTAFinal() {
           </motion.div>
         <div className="flex flex-col gap-4 flex-shrink-0">
           <motion.a
-            href="/#contacto"
+            href="#contacto"
             whileHover={{ x: -4, y: -4 }}
             className="inline-block font-black text-white text-lg uppercase tracking-widest px-10 py-6 text-center"
             style={{ background: V, boxShadow: "6px 6px 0 rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
@@ -515,18 +525,16 @@ function CTAFinal() {
 // ─── Footer ────────────────────────────────────────────────────────────────────
 function Footer() {
   return (
-    <footer className="bg-black py-10 px-8 md:px-16 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-white/10">
-      <Link to="/" className="font-black text-xl uppercase tracking-widest text-white">AMŌN</Link>
-      <p className="text-xs font-semibold uppercase tracking-widest text-white/40">© 2026 AMŌN · Barcelona</p>
-      <nav className="flex gap-6">
-        <Link to="/" className="text-xs font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors">Inicio</Link>
-      </nav>
+    <footer className="bg-black py-10 px-8 md:px-16 flex justify-center border-t border-white/10">
+      <Link to="/politica-de-privacidad" className="text-xs font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors">
+        Privacidad
+      </Link>
     </footer>
   );
 }
 
 // ─── Page export ───────────────────────────────────────────────────────────────
-export default function Automatizacion() {
+export default function PaginaAutomatizacion() {
   return (
     <div className="relative w-full">
       <Header />

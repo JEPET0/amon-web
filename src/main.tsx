@@ -1,11 +1,16 @@
 
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import App from "./app/App.tsx";
-import "./styles/index.css";
+import Aplicacion from "./aplicacion/Aplicacion";
+import "./estilos/index.css";
+
+const redirectPath = new URLSearchParams(window.location.search).get("redirect");
+if (redirectPath && redirectPath.startsWith("/")) {
+  window.history.replaceState(null, "", redirectPath);
+}
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
-    <App />
+    <Aplicacion />
   </BrowserRouter>
 );
