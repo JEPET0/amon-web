@@ -248,7 +248,7 @@ function AuditModal({ onClose }: { onClose: () => void }) {
                       <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
                       ENVIANDO...
                     </span>
-                  ) : "PIDE UNA AUDITORÍA →"}
+                  ) : "ENVIAR →"}
                 </motion.button>
                 {status === "error" && (
                   <p className="text-center text-xs font-medium text-red-400 mt-3">
@@ -307,7 +307,7 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
               className="inline-block text-white text-base font-black uppercase tracking-widest px-8 py-4 cursor-pointer"
               style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
             >
-              PIDE UNA AUDITORÍA →
+              CUÉNTANOS TU IDEA →
             </motion.button>
           </div>
         </div>
@@ -596,7 +596,7 @@ function ProcessSection({ onAudit }: { onAudit: () => void }) {
             className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
             style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
           >
-            QUIERO AUTOMATIZAR →
+            HABLEMOS DE TU PROYECTO →
           </motion.button>
         </div>
       </div>
@@ -622,7 +622,7 @@ function FooterSection({ onAudit }: { onAudit: () => void }) {
           className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
           style={{ background: V, boxShadow: "5px 5px 0 rgba(67,0,255,0.5)", border: `3px solid ${V}` }}
         >
-          PIDE UNA AUDITORÍA →
+          HABLEMOS DE TU PROYECTO →
         </motion.button>
         <div className="mt-10 flex justify-center">
           <Link
@@ -705,7 +705,7 @@ function Header({ onAudit }: { onAudit: () => void }) {
             className="hidden xl:inline-block text-base font-black uppercase tracking-widest px-8 2xl:px-10 py-5 text-white border-2 cursor-pointer"
             style={{ background: V, borderColor: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.45)" }}
           >
-            QUIERO AUTOMATIZAR
+            HABLEMOS
           </motion.button>
           <motion.button
             className="xl:hidden flex flex-col gap-1.5 p-2 text-white"
@@ -739,7 +739,7 @@ function Header({ onAudit }: { onAudit: () => void }) {
             Contacto
           </button>
           <button onClick={() => { setOpen(false); onAudit(); }} className="mx-8 mt-8 text-center text-lg font-black uppercase tracking-widest px-6 py-5 text-white cursor-pointer" style={{ background: V }}>
-            QUIERO AUTOMATIZAR
+            HABLEMOS
           </button>
         </div>
       )}

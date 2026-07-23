@@ -68,7 +68,7 @@ function Header() {
             className="hidden xl:inline-block text-sm font-black uppercase tracking-widest px-6 py-3 border-2"
             style={{ background: V, color: "#fff", borderColor: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.4)" }}
           >
-            QUIERO AUTOMATIZAR
+            HABLEMOS
           </motion.a>
           <button className="xl:hidden flex flex-col gap-1.5 p-2" onClick={() => setOpen((o) => !o)} aria-label="Menu">
             <span className={`block w-6 h-0.5 bg-white transition-transform duration-200 ${open ? "rotate-45 translate-y-2" : ""}`} />
@@ -95,7 +95,7 @@ function Header() {
             </a>
           ))}
           <a href="#contacto" onClick={() => setOpen(false)} className="mx-8 mt-8 text-center text-lg font-black uppercase tracking-widest px-6 py-5" style={{ background: V, color: "#fff" }}>
-            QUIERO AUTOMATIZAR
+            HABLEMOS
           </a>
         </div>
       )}
@@ -142,7 +142,7 @@ function Hero() {
               className="inline-block text-white text-lg font-black uppercase tracking-widest px-10 py-5"
               style={{ background: V, boxShadow: "6px 6px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
             >
-              PIDE UNA AUDITORÍA →
+              HABLEMOS DE TU PROYECTO →
             </motion.a>
           </div>
         </div>
@@ -508,7 +508,7 @@ function CTAFinal() {
             className="inline-block font-black text-white text-lg uppercase tracking-widest px-10 py-6 text-center"
             style={{ background: V, boxShadow: "6px 6px 0 rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
           >
-            QUIERO AUTOMATIZAR MI NEGOCIO →
+            HABLEMOS DE TU PROYECTO →
           </motion.a>
           <p className="text-center text-xs font-medium" style={{ color: "rgba(255,255,255,0.3)" }}>
             Análisis inicial gratuito · Sin compromiso · Respuesta en menos de 24h
