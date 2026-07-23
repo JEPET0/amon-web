@@ -1,8 +1,10 @@
-
 import { motion } from "motion/react";
 import logoAmonFondoOscuro from "@/recursos/logo-amon-fondo-oscuro.png";
+import { useIdioma } from "@/i18n";
 
 export default function LogoPortada() {
+  const { t } = useIdioma();
+
   return (
     <div
       className="fixed inset-0 z-0 overflow-hidden"
@@ -22,10 +24,10 @@ export default function LogoPortada() {
       >
         <div className="flex flex-col items-center gap-4">
           <p className="text-sm md:text-base font-medium tracking-wide text-white/70 text-center px-6">
-            Automatización de procesos para negocios
+            {t.portada.tagline}
           </p>
           <span className="text-sm md:text-base font-black uppercase tracking-[0.35em] text-white/60">
-            Desliza
+            {t.portada.desliza}
           </span>
           <motion.div
             aria-hidden="true"

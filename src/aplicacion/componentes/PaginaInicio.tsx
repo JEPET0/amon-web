@@ -1,6 +1,7 @@
 import { useScroll, useTransform, motion, AnimatePresence } from "motion/react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useIdioma, SelectorIdioma } from "@/i18n";
 import BotonSubir from "./BotonSubir";
 import { enviarAuditoria } from "../servicios/enviarAuditoria";
 
@@ -26,29 +27,31 @@ export default function PaginaInicio() {
 
 // ─── AUDIT MODAL ──────────────────────────────────────────────────────────────
 function AuditModal({ onClose }: { onClose: () => void }) {
+  const { t } = useIdioma();
+  const f = t.inicio.formulario;
   const [form, setForm] = useState({
     nombre: "", email: "", prefijo: "+34", telefono: "", empresa: "", sector: "",
     empleados: "", herramientas: "", mensaje: "",
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("Error al enviar. Inténtalo de nuevo.");
+  const [errorMessage, setErrorMessage] = useState(f.errorEnviar);
   const telefonoCompleto = form.telefono.trim() ? `${form.prefijo} ${form.telefono.trim()}` : "";
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.nombre || !form.email) return;
     if (!WEB3FORMS_KEY) {
-      setErrorMessage("Falta la configuración del formulario.");
+      setErrorMessage(f.errorConfig);
       setStatus("error");
       return;
     }
     setStatus("sending");
-    setErrorMessage("Error al enviar. Inténtalo de nuevo.");
+    setErrorMessage(f.errorEnviar);
     try {
       await enviarAuditoria({
         payload: {
           access_key: WEB3FORMS_KEY,
-          subject: `🟣 Nueva auditoría: ${form.nombre} — ${form.sector || "Sin sector"}`,
+          subject: f.subject(form.nombre, form.sector || f.sinSector),
           from_name: "AMŌN Web",
           ...form,
           telefono: telefonoCompleto,
@@ -59,7 +62,7 @@ function AuditModal({ onClose }: { onClose: () => void }) {
 
       setStatus("sent");
     } catch {
-      setErrorMessage("No se ha podido enviar ahora mismo. Prueba de nuevo en unos minutos.");
+      setErrorMessage(f.errorReintento);
       setStatus("error");
     }
   };
@@ -96,42 +99,44 @@ function AuditModal({ onClose }: { onClose: () => void }) {
                 <path d="M2 9l7 7L22 2" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <h3 className="text-3xl font-black text-black uppercase tracking-tight mb-4">RECIBIDO ✓</h3>
+            <h3 className="text-3xl font-black text-black uppercase tracking-tight mb-4">{f.recibido}</h3>
             <p className="text-zinc-500 font-medium max-w-xs text-lg">
-              Revisamos tu caso y te contactamos en menos de 24 horas.
+              {f.recibidoDesc}
             </p>
             <button onClick={onClose} className="mt-10 text-sm font-black uppercase tracking-widest text-zinc-400 hover:text-black transition-colors">
-              CERRAR
+              {f.cerrar}
             </button>
           </div>
         ) : (
           <>
             <div className="mb-10 md:mb-14">
-              <p className="text-sm font-black uppercase tracking-[0.3em] mb-4" style={{ color: V }}>AUDITORÍA GRATUITA</p>
+              <p className="text-sm font-black uppercase tracking-[0.3em] mb-4" style={{ color: V }}>{f.eyebrow}</p>
               <h2 className="text-[clamp(28px,4vw,48px)] font-black text-black uppercase tracking-tight leading-[0.95] mb-4">
-                CUÉNTANOS<br />TU CASO.
+                {f.titulo.split("\n").map((line, i) => (
+                  <span key={i}>{i > 0 && <br />}{line}</span>
+                ))}
               </h2>
               <p className="text-lg md:text-xl text-zinc-500 font-medium leading-relaxed">
-                Con esta información preparamos una propuesta concreta antes de la primera llamada.
+                {f.intro}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-0">
               {/* Datos de contacto */}
-              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-6 pb-3">DATOS DE CONTACTO</p>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-6 pb-3">{f.datosContacto}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
                 <div className={dividerClass}>
-                  <input type="text" placeholder="Nombre *" required value={form.nombre} onChange={(e) => setForm(f => ({ ...f, nombre: e.target.value }))} className={inputClass} />
+                  <input type="text" placeholder={f.nombre} required value={form.nombre} onChange={(e) => setForm(prev => ({ ...prev, nombre: e.target.value }))} className={inputClass} />
                 </div>
                 <div className={dividerClass}>
-                  <input type="email" placeholder="Email *" required value={form.email} onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))} className={inputClass} />
+                  <input type="email" placeholder={f.email} required value={form.email} onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))} className={inputClass} />
                 </div>
                 <div className={`${dividerClass} flex items-center gap-4`}>
                   <select
                     value={form.prefijo}
-                    onChange={(e) => setForm(f => ({ ...f, prefijo: e.target.value }))}
+                    onChange={(e) => setForm(prev => ({ ...prev, prefijo: e.target.value }))}
                     className="bg-transparent text-lg md:text-xl text-black outline-none py-5 pr-2 font-medium cursor-pointer"
-                    aria-label="Prefijo telefónico"
+                    aria-label={f.prefijo}
                   >
                     <option value="+34">+34</option>
                     <option value="+1">+1</option>
@@ -178,57 +183,49 @@ function AuditModal({ onClose }: { onClose: () => void }) {
                   <input
                     type="tel"
                     inputMode="tel"
-                    placeholder="Teléfono"
+                    placeholder={f.telefono}
                     value={form.telefono}
-                    onChange={(e) => setForm(f => ({ ...f, telefono: e.target.value }))}
+                    onChange={(e) => setForm(prev => ({ ...prev, telefono: e.target.value }))}
                     className={`${inputClass} min-w-0`}
                   />
                 </div>
                 <div className={dividerClass}>
-                  <input type="text" placeholder="Empresa o negocio" value={form.empresa} onChange={(e) => setForm(f => ({ ...f, empresa: e.target.value }))} className={inputClass} />
+                  <input type="text" placeholder={f.empresa} value={form.empresa} onChange={(e) => setForm(prev => ({ ...prev, empresa: e.target.value }))} className={inputClass} />
                 </div>
               </div>
 
               {/* Sobre tu negocio */}
-              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-3">SOBRE TU NEGOCIO</p>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-3">{f.sobreNegocio}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
                 <div className={dividerClass}>
-                  <select value={form.sector} onChange={(e) => setForm(f => ({ ...f, sector: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.sector ? "text-zinc-400" : ""}`}>
-                    <option value="">Sector</option>
-                    <option value="salud">Salud / Clínicas</option>
-                    <option value="legal">Legal / Asesorías</option>
-                    <option value="inmobiliaria">Inmobiliaria</option>
-                    <option value="ecommerce">E-commerce</option>
-                    <option value="hosteleria">Hostelería</option>
-                    <option value="formacion">Formación</option>
-                    <option value="servicios">Servicios profesionales</option>
-                    <option value="industria">Industria / Fabricación</option>
-                    <option value="otro">Otro</option>
+                  <select value={form.sector} onChange={(e) => setForm(prev => ({ ...prev, sector: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.sector ? "text-zinc-400" : ""}`}>
+                    <option value="">{f.sector}</option>
+                    {f.sectores.map((s) => (
+                      <option key={s.value} value={s.value}>{s.label}</option>
+                    ))}
                   </select>
                 </div>
                 <div className={dividerClass}>
-                  <select value={form.empleados} onChange={(e) => setForm(f => ({ ...f, empleados: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.empleados ? "text-zinc-400" : ""}`}>
-                    <option value="">Tamaño del equipo</option>
-                    <option value="1">Solo yo</option>
-                    <option value="2-5">2 – 5 personas</option>
-                    <option value="6-20">6 – 20 personas</option>
-                    <option value="21-50">21 – 50 personas</option>
-                    <option value="50+">Más de 50</option>
+                  <select value={form.empleados} onChange={(e) => setForm(prev => ({ ...prev, empleados: e.target.value }))} className={`${inputClass} appearance-none cursor-pointer ${!form.empleados ? "text-zinc-400" : ""}`}>
+                    <option value="">{f.tamano}</option>
+                    {f.tamanos.map((s) => (
+                      <option key={s.value} value={s.value}>{s.label}</option>
+                    ))}
                   </select>
                 </div>
               </div>
               <div className={dividerClass}>
-                <input type="text" placeholder="¿Qué herramientas usas hoy? (CRM, Excel, WhatsApp...)" value={form.herramientas} onChange={(e) => setForm(f => ({ ...f, herramientas: e.target.value }))} className={inputClass} />
+                <input type="text" placeholder={f.herramientas} value={form.herramientas} onChange={(e) => setForm(prev => ({ ...prev, herramientas: e.target.value }))} className={inputClass} />
               </div>
 
               {/* El problema */}
-              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-3">¿EN QUÉ PODEMOS AYUDARTE?</p>
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-zinc-400 pt-10 pb-3">{f.ayuda}</p>
               <div className={dividerClass}>
                 <textarea
-                  placeholder="Cuéntanos brevemente qué te gustaría mejorar o en qué necesitas ayuda"
+                  placeholder={f.mensaje}
                   rows={5}
                   value={form.mensaje}
-                  onChange={(e) => setForm(f => ({ ...f, mensaje: e.target.value }))}
+                  onChange={(e) => setForm(prev => ({ ...prev, mensaje: e.target.value }))}
                   className={`${inputClass} resize-none`}
                 />
               </div>
@@ -246,9 +243,9 @@ function AuditModal({ onClose }: { onClose: () => void }) {
                   {status === "sending" ? (
                     <span className="flex items-center justify-center gap-3">
                       <svg className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" /><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" /></svg>
-                      ENVIANDO...
+                      {f.enviando}
                     </span>
-                  ) : "ENVIAR →"}
+                  ) : f.enviar}
                 </motion.button>
                 {status === "error" && (
                   <p className="text-center text-xs font-medium text-red-400 mt-3">
@@ -268,8 +265,26 @@ function AuditModal({ onClose }: { onClose: () => void }) {
 const V = "#4300FF";
 const B = "#1D1D1B";
 
+function Multilinea({ texto }: { texto: string }) {
+  return (
+    <>
+      {texto.split("\n").map((line, i) => (
+        <span key={i}>{i > 0 && <br />}{line}</span>
+      ))}
+    </>
+  );
+}
+
 // ─── HERO ─────────────────────────────────────────────────────────────────────
 function HeroSection({ onAudit }: { onAudit: () => void }) {
+  const { t } = useIdioma();
+  const h = t.inicio.hero;
+  const stats = [
+    { num: "+10h", label: h.stats[0], color: "#000", bg: "#fff", shadow: V },
+    { num: "-80%", label: h.stats[1], color: "#fff", bg: V, shadow: "#000" },
+    { num: "+30%", label: h.stats[2], color: "#000", bg: "#fff", shadow: V },
+  ];
+
   return (
     <div
       className="bg-white relative w-full border-b-4 border-black"
@@ -283,7 +298,7 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="text-[clamp(40px,9vw,120px)] font-black leading-[0.9] tracking-tight text-black uppercase"
           >
-            AUTOMATIZAMOS<br />Y OPTIMIZAMOS<br />TU NEGOCIO.
+            <Multilinea texto={h.titulo} />
           </motion.h1>
         </div>
 
@@ -294,8 +309,9 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="max-w-2xl text-lg sm:text-xl md:text-2xl text-zinc-500 font-medium leading-snug"
           >
-            Nos dedicamos a automatizar y ordenar procesos dentro de negocios. Para que{" "}
-            <span className="text-black font-black">el trabajo repetitivo deje de depender de ti</span> y el día a día funcione con calma y control.
+            {h.subtituloAntes}
+            <span className="text-black font-black">{h.subtituloNegrita}</span>
+            {h.subtituloDespues}
           </motion.p>
           <div className="md:ml-auto flex-shrink-0">
             <motion.button
@@ -307,17 +323,13 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
               className="inline-block text-white text-base font-black uppercase tracking-widest px-8 py-4 cursor-pointer"
               style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
             >
-              CUÉNTANOS TU IDEA →
+              {h.cta}
             </motion.button>
           </div>
         </div>
 
         <div className="flex flex-col md:flex-row gap-6 lg:gap-8 mt-16 w-full pb-4">
-          {[
-            { num: "+10h", label: "Recuperadas cada semana", color: "#000", bg: "#fff", shadow: V },
-            { num: "-80%", label: "Tiempo de respuesta al cliente", color: "#fff", bg: V, shadow: "#000" },
-            { num: "+30%", label: "Más productividad desde el primer mes", color: "#000", bg: "#fff", shadow: V },
-          ].map((s, i) => (
+          {stats.map((s, i) => (
             <motion.div
               key={s.num}
               initial={{ opacity: 0, y: 30 }}
@@ -341,13 +353,8 @@ function HeroSection({ onAudit }: { onAudit: () => void }) {
 
 // ─── PROBLEMA ─────────────────────────────────────────────────────────────────
 function ProblemSection({ onAudit }: { onAudit: () => void }) {
-  const symptoms = [
-    "Gestionas reservas y agendas a mano, una por una",
-    "Pierdes horas enviando recordatorios que podrían salir solos",
-    "Copias los mismos datos de una plataforma a otra cada día",
-    "Tu equipo resuelve las mismas consultas una y otra vez",
-    "Pierdes clientes porque tardas demasiado en responder",
-  ];
+  const { t } = useIdioma();
+  const p = t.inicio.problema;
 
   return (
     <div className="relative w-full border-b-4 border-black" style={{ background: B }}>
@@ -360,13 +367,13 @@ function ProblemSection({ onAudit }: { onAudit: () => void }) {
           className="border-b-4 border-white/10 pb-8 mb-12"
         >
           <h2 className="text-[clamp(32px,5vw,80px)] font-black text-white uppercase tracking-tight leading-[0.95]">
-            ¿QUÉ TAREAS TE ESTÁN<br />QUITANDO TIEMPO<br />CADA SEMANA?
+            <Multilinea texto={p.titulo} />
           </h2>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
           <ul className="space-y-0">
-            {symptoms.map((symptom, i) => (
+            {p.sintomas.map((symptom, i) => (
               <motion.li
                 key={symptom}
                 initial={{ opacity: 0, x: -20 }}
@@ -395,7 +402,7 @@ function ProblemSection({ onAudit }: { onAudit: () => void }) {
               style={{ borderColor: V }}
             >
               <p className="text-2xl md:text-3xl text-white font-medium leading-relaxed mb-8">
-                Cada punto de esta lista tiene solución. Y la implementamos sin frenar tu actividad.
+                {p.caja}
               </p>
               <motion.button
                 onClick={onAudit}
@@ -403,7 +410,7 @@ function ProblemSection({ onAudit }: { onAudit: () => void }) {
                 className="inline-block text-white text-base font-black uppercase tracking-widest px-8 py-4 cursor-pointer"
                 style={{ background: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.5)", border: `2px solid ${V}` }}
               >
-                QUIERO RESOLVERLO →
+                {p.cta}
               </motion.button>
             </div>
           </motion.div>
@@ -415,23 +422,11 @@ function ProblemSection({ onAudit }: { onAudit: () => void }) {
 
 // ─── QUÉ AUTOMATIZO ───────────────────────────────────────────────────────────
 function AutomationSection({ onAudit }: { onAudit: () => void }) {
+  const { t } = useIdioma();
+  const a = t.inicio.automatizacion;
   const [pausedRow, setPausedRow] = useState<"row1" | "row2" | null>(null);
-  const row1 = [
-    { title: "CIBERAGENTES", tag: "Chatbots con acceso a tus datos", desc: "IA que entiende texto, voz e imagen conectada a tu propia base de conocimiento. Web, WhatsApp o Telegram.", featured: false },
-    { title: "GESTIÓN DE CITAS", tag: "Reservas en piloto automático", desc: "Gestor de citas con confirmación automática y reactivación de clientes inactivos.", featured: true },
-    { title: "PROCESAR DOCS", tag: "Extracción de datos sin intervención", desc: "Recibos, albaranes o formularios: la IA los lee, extrae los datos y los clasifica en segundos.", featured: false },
-    { title: "REPUTACIÓN ONLINE", tag: "Reseñas positivas sin esfuerzo", desc: "Solicitud automática post-servicio y respuesta inteligente a valoraciones negativas.", featured: true },
-    { title: "CENTRAL DE DATOS", tag: "Todas tus fuentes en un solo panel", desc: "Conecta CRM, Excel y web en un único cuadro de mando actualizado en tiempo real.", featured: false },
-  ];
-
-  const row2 = [
-    { title: "NEWSLETTERS", tag: "Boletines que se escriben solos", desc: "El sistema genera el contenido, segmenta tu base de suscriptores y programa el envío automáticamente.", featured: false },
-    { title: "VOZ Y CHAT 24/7", tag: "Atención telefónica ininterrumpida", desc: "La IA atiende llamadas, transcribe cada conversación y registra lo importante en tu sistema.", featured: true },
-    { title: "REDES SOCIALES", tag: "Creación de contenido automatizada", desc: "El sistema diseña publicaciones, redacta copys optimizados y gestiona el calendario de tus redes por ti.", featured: false },
-    { title: "CAPTACIÓN LEADS", tag: "Prospección B2B sin desgaste", desc: "Sistemas que rastrean el mercado, filtran contactos clave y lanzan campañas de email personalizadas.", featured: true },
-    { title: "EMAILS CON IA", tag: "Respuestas inteligentes automáticas", desc: "Un agente lee tus correos, los entiende y redacta respuestas, derivando cada hilo al responsable adecuado.", featured: false },
-    { title: "WEB SCRAPING", tag: "Vigilancia de datos públicos", desc: "Captura precios de competencia, licitaciones o prospectos B2B de cualquier web de forma automática.", featured: false },
-  ];
+  const row1 = a.cards1;
+  const row2 = a.cards2;
 
   type CardItem = { title: string; tag: string; desc: string; featured: boolean };
   const toggleRow = (row: "row1" | "row2") => {
@@ -449,7 +444,7 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
     >
       {c.featured && (
         <div className="absolute -top-3 right-3 px-3 py-1.5 border-3 border-black bg-white" style={{ transform: "rotate(2deg)" }}>
-          <span className="text-[10px] md:text-xs font-black uppercase tracking-widest text-black leading-none">MÁS VENDIDO</span>
+          <span className="text-[10px] md:text-xs font-black uppercase tracking-widest text-black leading-none">{a.masVendido}</span>
         </div>
       )}
       <h3 className={`text-lg md:text-2xl font-black uppercase tracking-tight leading-none ${c.featured ? "text-white" : "text-black"}`}>{c.title}</h3>
@@ -494,7 +489,7 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
           className="border-b-4 border-black py-16 md:py-24"
         >
           <h2 className="text-[clamp(36px,5vw,80px)] font-black text-black uppercase tracking-tight leading-[0.95]">
-            ¿QUÉ PODEMOS<br />AUTOMATIZAR?
+            <Multilinea texto={a.titulo} />
           </h2>
         </motion.div>
       </div>
@@ -528,10 +523,10 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
       <div className="bg-zinc-50 pb-12 md:pb-16">
         <div className="max-w-7xl mx-auto px-4 md:px-8 text-center">
           <p className="text-sm font-black uppercase tracking-[0.3em] text-zinc-400 mb-6">
-            Clínicas, asesorías, e-commerce y empresas de servicios ya confían en nosotros
+            {a.trust}
           </p>
           <p className="text-lg md:text-xl font-medium text-zinc-500 mb-8">
-            Esto es una muestra. Cuéntanos tu caso y diseñamos la solución exacta.
+            {a.muestra}
           </p>
           <motion.button
             onClick={onAudit}
@@ -539,7 +534,7 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
             className="inline-block text-white text-base md:text-lg font-black uppercase tracking-widest px-10 md:px-14 py-5 md:py-6 cursor-pointer"
             style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
           >
-            QUIERO ESTO PARA MI NEGOCIO →
+            {a.cta}
           </motion.button>
         </div>
       </div>
@@ -549,12 +544,8 @@ function AutomationSection({ onAudit }: { onAudit: () => void }) {
 
 // ─── PROCESO ──────────────────────────────────────────────────────────────────
 function ProcessSection({ onAudit }: { onAudit: () => void }) {
-  const steps = [
-    { num: "01", title: "AUDITORÍA GRATUITA", desc: "Analizamos tu operativa, identificamos lo que se puede automatizar y te mostramos el impacto real. Sin compromiso." },
-    { num: "02", title: "PROPUESTA A MEDIDA", desc: "Recibes un plan claro, con alcance y precio cerrado. Sabes exactamente qué vas a obtener antes de decidir." },
-    { num: "03", title: "DESARROLLO E INTEGRACIÓN", desc: "Montamos el sistema, lo integramos en tu día a día y te acompañamos hasta que tu equipo lo domine." },
-    { num: "04", title: "PUESTA EN MARCHA + SOPORTE", desc: "Todo en marcha. Verificamos que funcione y seguimos contigo para ajustes y mejoras." },
-  ];
+  const { t } = useIdioma();
+  const p = t.inicio.proceso;
 
   return (
     <div id="proceso" className="bg-white relative w-full border-b-4 border-black">
@@ -567,10 +558,10 @@ function ProcessSection({ onAudit }: { onAudit: () => void }) {
           className="border-b-4 border-black pb-8 mb-0"
         >
           <h2 className="text-[clamp(36px,5vw,72px)] font-black text-black uppercase tracking-tight leading-[0.95]">
-            ASÍ<br />TRABAJAMOS.
+            <Multilinea texto={p.titulo} />
           </h2>
         </motion.div>
-        {steps.map((step, i) => (
+        {p.steps.map((step, i) => (
           <motion.div
             key={step.num}
             initial={{ opacity: 0, y: 20 }}
@@ -596,7 +587,7 @@ function ProcessSection({ onAudit }: { onAudit: () => void }) {
             className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
             style={{ background: V, boxShadow: "5px 5px 0px rgba(67,0,255,0.4)", border: `3px solid ${V}` }}
           >
-            HABLEMOS DE TU PROYECTO →
+            {p.cta}
           </motion.button>
         </div>
       </div>
@@ -608,28 +599,31 @@ function ProcessSection({ onAudit }: { onAudit: () => void }) {
 
 // ─── FOOTER ──────────────────────────────────────────────────────────────────
 function FooterSection({ onAudit }: { onAudit: () => void }) {
+  const { t } = useIdioma();
+  const ft = t.inicio.footer;
+
   return (
     <footer className="bg-black border-t border-white/10">
       <div className="max-w-7xl mx-auto px-5 md:px-16 py-16 text-center">
-        <p className="text-xs font-black uppercase tracking-[0.3em] text-white/30 mb-4">¿HABLAMOS?</p>
+        <p className="text-xs font-black uppercase tracking-[0.3em] text-white/30 mb-4">{ft.eyebrow}</p>
         <h3 className="text-[clamp(24px,4vw,48px)] font-black text-white uppercase tracking-tight leading-[0.95] mb-3">
-          TU NEGOCIO PUEDE<br />FUNCIONAR SOLO.
+          <Multilinea texto={ft.titulo} />
         </h3>
-        <p className="text-sm text-white/40 font-medium mb-8">Pide auditoría. Te demostramos el impacto en 30 minutos.</p>
+        <p className="text-sm text-white/40 font-medium mb-8">{ft.subtitulo}</p>
         <motion.button
           onClick={onAudit}
           whileHover={{ x: -4, y: -4 }}
           className="inline-block text-white text-base font-black uppercase tracking-widest px-10 py-5 cursor-pointer"
           style={{ background: V, boxShadow: "5px 5px 0 rgba(67,0,255,0.5)", border: `3px solid ${V}` }}
         >
-          CUÉNTANOS TU IDEA →
+          {ft.cta}
         </motion.button>
         <div className="mt-10 flex justify-center">
           <Link
             to="/politica-de-privacidad"
             className="text-xs font-black uppercase tracking-widest text-white/60 hover:text-white transition-colors"
           >
-            Política de privacidad
+            {t.comun.politicaPrivacidad}
           </Link>
         </div>
       </div>
@@ -639,11 +633,17 @@ function FooterSection({ onAudit }: { onAudit: () => void }) {
 
 // ─── HEADER ───────────────────────────────────────────────────────────────────
 function Header({ onAudit }: { onAudit: () => void }) {
+  const { t } = useIdioma();
   const { scrollY } = useScroll();
   const borderColor = useTransform(scrollY, [0, 80], ["rgba(255,255,255,0.05)", "rgba(255,255,255,0.12)"]);
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  const navLinks: [string, string][] = [
+    [t.inicio.nav.soluciones, "#automatizo"],
+    [t.inicio.nav.proceso, "#proceso"],
+  ];
 
   useEffect(() => {
     let last = window.scrollY;
@@ -680,9 +680,9 @@ function Header({ onAudit }: { onAudit: () => void }) {
         className="relative flex h-40 md:h-44 items-center justify-center xl:justify-end px-6 xl:px-16"
       >
         <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 xl:flex items-center">
-          {([["Soluciones", "#automatizo"], ["Cómo trabajamos", "#proceso"]] as [string, string][]).map(([link, href]) => (
+          {navLinks.map(([link, href]) => (
             <motion.a
-              key={link}
+              key={href}
               href={href}
               whileHover={{ background: V, color: "#fff" }}
               className="text-lg font-black uppercase tracking-[0.15em] text-white px-6 2xl:px-7 py-4 border-r border-white/10 transition-colors"
@@ -695,22 +695,25 @@ function Header({ onAudit }: { onAudit: () => void }) {
             whileHover={{ background: V, color: "#fff" }}
             className="text-lg font-black uppercase tracking-[0.15em] text-white px-6 2xl:px-7 py-4 transition-colors cursor-pointer"
           >
-            Contacto
+            {t.comun.contacto}
           </motion.button>
         </nav>
         <div className="flex items-center gap-3">
+          <div className="hidden xl:block">
+            <SelectorIdioma />
+          </div>
           <motion.button
             onClick={onAudit}
             whileHover={{ x: -3, y: -3 }}
             className="hidden xl:inline-block text-base font-black uppercase tracking-widest px-8 2xl:px-10 py-5 text-white border-2 cursor-pointer"
             style={{ background: V, borderColor: V, boxShadow: "4px 4px 0 rgba(67,0,255,0.45)" }}
           >
-            HABLEMOS
+            {t.comun.hablemos}
           </motion.button>
           <motion.button
             className="xl:hidden flex flex-col gap-1.5 p-2 text-white"
             onClick={() => setOpen((o) => !o)}
-            aria-label="Menu"
+            aria-label={t.comun.menu}
           >
             <motion.span animate={{ rotate: open ? 45 : 0, y: open ? 8 : 0 }} className="block w-6 h-0.5 bg-current origin-center" />
             <motion.span animate={{ opacity: open ? 0 : 1 }} className="block w-6 h-0.5 bg-current" />
@@ -720,26 +723,27 @@ function Header({ onAudit }: { onAudit: () => void }) {
       </motion.header>
       {open && (
         <div className="fixed inset-0 z-40 flex flex-col pt-16 bg-[#18181b]">
-          <div className="flex justify-end px-6 pb-4">
+          <div className="flex items-center justify-between px-6 pb-4">
+            <SelectorIdioma />
             <button
               type="button"
               onClick={() => setOpen(false)}
               className="flex h-12 w-12 items-center justify-center border-2 border-white/20 text-white"
-              aria-label="Cerrar menú"
+              aria-label={t.comun.cerrarMenu}
             >
               <span className="text-3xl font-light leading-none">×</span>
             </button>
           </div>
-          {([["Soluciones", "#automatizo"], ["Cómo trabajamos", "#proceso"]] as [string, string][]).map(([link, href]) => (
-            <a key={link} href={href} onClick={() => setOpen(false)} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10">
+          {navLinks.map(([link, href]) => (
+            <a key={href} href={href} onClick={() => setOpen(false)} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10">
               {link}
             </a>
           ))}
           <button onClick={() => { setOpen(false); onAudit(); }} className="text-2xl font-black uppercase tracking-tight text-white px-8 py-6 border-b-2 border-white/10 text-left cursor-pointer">
-            Contacto
+            {t.comun.contacto}
           </button>
           <button onClick={() => { setOpen(false); onAudit(); }} className="mx-8 mt-8 text-center text-lg font-black uppercase tracking-widest px-6 py-5 text-white cursor-pointer" style={{ background: V }}>
-            HABLEMOS
+            {t.comun.hablemos}
           </button>
         </div>
       )}
